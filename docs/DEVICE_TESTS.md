@@ -78,3 +78,7 @@ kopieren (Installation aus unbekannten Quellen erlauben).
    festhalten (Gerät, Schritte, beobachtetes Verhalten) und ein Issue daraus machen.
 3. Alte Einträge nicht löschen – die Historie zeigt, welche Version auf welcher
    Android-Version zuletzt funktioniert hat.
+
+Hinweis: Der CI-Workflow läuft nur bei Änderungen an App-Code, Ressourcen/Assets oder
+Build-Dateien. Soll für einen reinen Doku-Commit trotzdem eine frische APK gebaut werden,
+auf der GitHub-Actions-Seite den letzten Lauf öffnen und **„Re-run jobs“** wählen.
