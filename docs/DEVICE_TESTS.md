@@ -1,0 +1,80 @@
+# Gerätetests
+
+Manuelle Tests auf echten Geräten. Die App wird über GitHub Actions gebaut
+(Workflow „Android CI“ → Artefakt `app-debug`) und auf den Geräten installiert.
+
+## Getestete Builds
+
+| Datum | Version | Commit | Gerät | Android | Ergebnis |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-20 | 0.1.0 (Debug-APK aus CI) | `642631b` | Google Pixel 7 | 17 | ✅ bestanden |
+| 2026-12-20 | 0.1.0 (Debug-APK aus CI) | `642631b` | Fairphone 4 | 15 | ✅ bestanden |
+
+Beide Geräte wurden mit der Debug-APK aus dem CI-Lauf zu Commit `642631b` getestet;
+laut Tester funktionierte alles (Rückmeldung: „hat alles funktioniert“). Die unten
+stehende Checkliste dient als Referenz für weitere Testläufe und Regressionstests.
+
+## APK auf ein Gerät bringen
+
+```bash
+# Debug-APK vom letzten erfolgreichen CI-Lauf herunterladen
+gh run download -R wenzelpaul/radio-app -n app-debug -D ./apk
+
+# Per USB (USB-Debugging aktiviert) installieren
+adb install -r ./apk/app-debug.apk
+```
+
+Alternativ die APK direkt von der GitHub-Actions-Seite herunterladen und auf das Gerät
+kopieren (Installation aus unbekannten Quellen erlauben).
+
+## Checkliste
+
+### Wiedergabe
+- [ ] App startet, Senderliste (Deutschland + Frankreich) wird angezeigt
+- [ ] Sender antippen → Stream startet (Status „Puffert …“ → „Spielt“)
+- [ ] Senderwechsel während der Wiedergabe
+- [ ] Play/Pause in der Mini-Player-Leiste
+- [ ] Stopp beendet die Wiedergabe und blendet die Leiste aus
+- [ ] Fehlerfall (z. B. Flugmodus während der Wiedergabe) → Fehlerstatus + „Erneut versuchen“
+
+### Hintergrund & Mediensteuerung
+- [ ] Home-Taste: Wiedergabe läuft weiter, Benachrichtigung erscheint
+- [ ] Lockscreen: Sender, Play/Pause/Stopp werden angezeigt und funktionieren
+- [ ] Quick Settings: Medien-Player zeigt Sender und Steuerung
+- [ ] App aus der letzten-Apps-Ansicht wischen: Wiedergabe läuft weiter, Benachrichtigung bleibt bedienbar
+- [ ] Stopp in der Benachrichtigung beendet die Wiedergabe und entfernt die Benachrichtigung
+- [ ] Kopfhörer trennen → Wiedergabe pausiert
+- [ ] Audio-Fokus: andere Audio-App/Anruf → Wiedergabe pausiert bzw. wird geduckt
+
+### Senderliste, Suche & Filter
+- [ ] Suche nach lokalem Sender (z. B. „Deutschlandfunk“, „FIP“) filtert sofort
+- [ ] Online-Suche nach weiteren Sendern (z. B. „Rock“, „France“) liefert den Abschnitt „Weitere Sender“
+- [ ] Filter-Chips: Alle / Deutschland / Frankreich
+- [ ] Favoriten-Chip zeigt nur Favoriten; ohne Favoriten erscheint „Noch keine Favoriten“
+- [ ] Keine Treffer → „Keine Sender gefunden“ + „Filter zurücksetzen“
+- [ ] Flugmodus + Suche → Hinweisbanner zur nicht verfügbaren Online-Suche, lokale Sender bleiben nutzbar
+
+### Favoriten
+- [ ] Stern in der Senderzeile → Sender erscheint im Abschnitt „Favoriten“
+- [ ] Favorit eines Online-Senders (radio-browser.info) bleibt nach App-Neustart erhalten und ist abspielbar
+- [ ] Favorit entfernen
+- [ ] App-Neustart: Favoriten weiterhin vorhanden
+
+### Sprachen & Darstellung
+- [ ] Systemsprache Deutsch / Englisch / Französisch → UI-Texte wechseln entsprechend
+- [ ] Heller und dunkler Modus
+- [ ] Edge-to-Edge: Inhalte werden nicht von Status- oder Navigationsleiste verdeckt
+
+### Stabilität
+- [ ] Rotation/Größenänderung während der Wiedergabe → Wiedergabe läuft weiter
+- [ ] Aktivität beenden (Entwickleroptionen „Aktivitäten nicht behalten“) während der Wiedergabe → Wiedergabe läuft weiter
+
+## Neuen Testlauf eintragen
+
+1. Oben in der Tabelle eine Zeile ergänzen: Datum, Version (`versionName` aus
+   `app/build.gradle.kts`), Commit-Hash des getesteten CI-Builds, Gerät, Android-Version,
+   Ergebnis (✅ bestanden / ❌ fehlgeschlagen).
+2. Bei Fehlern die betroffenen Checklistenpunkte in einer kurzen Notiz unter der Tabelle
+   festhalten (Gerät, Schritte, beobachtetes Verhalten) und ein Issue daraus machen.
+3. Alte Einträge nicht löschen – die Historie zeigt, welche Version auf welcher
+   Android-Version zuletzt funktioniert hat.

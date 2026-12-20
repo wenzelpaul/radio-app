@@ -52,6 +52,7 @@ app/src/main/java/de/wellenreiter/radio/
     └── theme/                   # Material-3-Theme
 app/src/main/assets/stations.json   # kuratierte Senderliste
 app/src/test/...                    # Unit-Tests
+docs/DEVICE_TESTS.md                # Gerätetests: Checkliste und getestete Builds
 scripts/verify.sh                   # Compile-Check + Tests ohne Android-SDK (ARM-Rechner)
 AGENTS.md                           # Toolchain-/Agent-Doku (Java, SDK, Cache, Architektur)
 ```
@@ -79,6 +80,12 @@ Per Kommandozeile (im Projektordner):
 **Ohne lokales Android SDK:** Der GitHub-Actions-Workflow (`.github/workflows/android.yml`) baut bei jedem Push auf `main` und bei Pull Requests `assembleDebug` inklusive Unit-Tests und stellt die Debug-APK als Artefakt `app-debug` bereit.
 
 **Hinweis zur Entwicklungsmaschine:** Auf dem ARM-Linux-Rechner, auf dem das Projekt erstellt wurde, fehlt die Android-Toolchain (Google veröffentlicht `aapt2`/Build-Tools nur für x86_64). Dort lässt sich kein APK bauen, aber Quellen und Tests lassen sich mit `./scripts/verify.sh` prüfen (kompiliert alle Kotlin-Quellen gegen `android.jar` + AndroidX, führt die Unit-Tests aus und validiert die Gradle-Skripte). Details zu Toolchain-Pfaden, Cache und Arbeitsweise stehen in [`AGENTS.md`](AGENTS.md).
+
+## Tests
+
+- **Unit-Tests:** `./gradlew testDebugUnitTest` (bzw. `./scripts/verify.sh` ohne Android-SDK) – Kataloglogik, radio-browser-Mapping, Favoriten-Codec, Senderliste.
+- **CI:** GitHub Actions baut die Debug-APK und führt die Unit-Tests bei jedem Push auf `main` und bei Pull Requests aus.
+- **Gerätetests:** Manuelle Tests auf echten Geräten mit Checkliste und Historie in [`docs/DEVICE_TESTS.md`](docs/DEVICE_TESTS.md). Zuletzt bestanden auf Google Pixel 7 (Android 17) und Fairphone 4 (Android 15) mit Version 0.1.0.
 
 ## Berechtigungen
 

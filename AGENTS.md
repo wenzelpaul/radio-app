@@ -44,6 +44,7 @@ app/src/main/java/de/wellenreiter/radio/
     └── theme/Color.kt, Theme.kt, Type.kt
 app/src/main/res/                    # strings (de default, en, fr), drawables, theme, xml rules
 app/src/test/java/de/wellenreiter/radio/data/   # JUnit 4 unit tests
+docs/DEVICE_TESTS.md                 # manual device-test checklist + tested builds table
 .github/workflows/android.yml        # CI: assembleDebug + testDebugUnitTest
 ```
 
@@ -164,6 +165,14 @@ Requirements: JDK 17+ (JDK 21 recommended), Android SDK Platform 36, Build-Tools
 - **Tests:** JUnit 4, pure JVM. `SeedStationsTest` reads `src/main/assets/stations.json`
   relative to the `app/` module directory (the working dir Gradle uses for unit tests and
   `scripts/verify.sh` reproduces).
+- **Device tests:** `docs/DEVICE_TESTS.md` holds the manual test checklist and the table of
+  tested builds (date, version, commit, device, Android version, result). When user-facing
+  behavior changes, update the checklist if needed and add a row for every new device test;
+  never delete old rows. Current status: v0.1.0 (commit `642631b`) passed on Google Pixel 7
+  (Android 17) and Fairphone 4 (Android 15).
+- **CI:** `.github/workflows/android.yml` runs on pushes to `main` and pull requests:
+  `./gradlew assembleDebug testDebugUnitTest`, then uploads `app-debug` (the APK). The
+  private repo is `wenzelpaul/radio-app`; `gh run download -n app-debug` fetches the APK.
 
 ## Version pinning / upgrade notes
 
@@ -177,7 +186,8 @@ kotlinx.serialization 1.9.0 is the last release built with Kotlin 2.2 (1.10+ nee
 
 ## Known limitations / possible next steps
 
-- No APK build or on-device test has been run on this machine (see toolchain section).
-- No instrumented/UI tests; UI is verified only by compilation.
+- No APK build on this development machine (see toolchain section); the APK is built by
+  GitHub Actions instead. Device tests are manual and tracked in `docs/DEVICE_TESTS.md`.
+- No instrumented/UI tests; UI is verified by compilation plus manual device tests.
 - Ideas: sleep timer, recently played, custom stream URL entry, Android Auto, logos for the
-  seed stations, home-screen widget.
+  seed stations, home-screen widget, release signing (AAB) for a Play Store release.
