@@ -119,7 +119,11 @@ Requirements: JDK 17+ (JDK 21 recommended), Android SDK Platform 36, Build-Tools
   - `./gradlew lint`
 - **No local SDK? Use CI:** push to GitHub; `.github/workflows/android.yml` runs
   `./gradlew assembleDebug testDebugUnitTest` on `ubuntu-latest` and uploads the debug APK
-  as the `app-debug` artifact.
+  as the `app-debug` artifact. CI restores a fixed debug signing keystore from the
+  `DEBUG_KEYSTORE_BASE64` repository secret (alias `androiddebugkey`, password `android`,
+  stored as base64 in `~/.android/debug.keystore`), so successive debug APKs share a
+  signature and update in place. Never commit the keystore; fork PRs without the secret
+  fall back to an ephemeral key.
 - Release builds enable R8 (`isMinifyEnabled`/`isShrinkResources`); no signing config is
   committed — never commit keystores or `keystore.properties`.
 
