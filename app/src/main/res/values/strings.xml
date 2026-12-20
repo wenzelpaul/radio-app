@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wellenreiter</string>
+
+    <!-- Suche & Filter -->
+    <string name="search_placeholder">Sender suchen</string>
+    <string name="search_clear">Suche löschen</string>
+    <string name="filter_all">Alle</string>
+    <string name="filter_germany">Deutschland</string>
+    <string name="filter_france">Frankreich</string>
+    <string name="filter_favorites">Favoriten</string>
+
+    <!-- Abschnitte -->
+    <string name="section_favorites">Favoriten</string>
+    <string name="section_stations">Sender</string>
+    <string name="section_more_results">Weitere Sender</string>
+
+    <!-- Leere Zustände -->
+    <string name="empty_no_results_title">Keine Sender gefunden</string>
+    <string name="empty_no_results_body">Versuche einen anderen Suchbegriff oder ändere den Filter.</string>
+    <string name="empty_no_favorites_title">Noch keine Favoriten</string>
+    <string name="empty_no_favorites_body">Tippe auf den Stern, um Sender hier zu sammeln.</string>
+    <string name="reset_filters">Filter zurücksetzen</string>
+
+    <!-- Online-Suche -->
+    <string name="search_loading">Suche läuft …</string>
+    <string name="search_error">Online-Suche derzeit nicht möglich. Es werden nur lokale Sender angezeigt.</string>
+    <string name="retry">Erneut versuchen</string>
+
+    <!-- Sender -->
+    <string name="favorite_add">Zu Favoriten hinzufügen</string>
+    <string name="favorite_remove">Aus Favoriten entfernen</string>
+    <string name="country_germany">Deutschland</string>
+    <string name="country_france">Frankreich</string>
+    <string name="station_unknown">Unbekannter Sender</string>
+
+    <!-- Player -->
+    <string name="play">Abspielen</string>
+    <string name="pause">Pause</string>
+    <string name="stop">Stopp</string>
+    <string name="status_playing">Spielt</string>
+    <string name="status_buffering">Puffert …</string>
+    <string name="status_paused">Pausiert</string>
+    <string name="status_stopped">Gestoppt</string>
+    <string name="status_error">Stream nicht erreichbar</string>
+</resources>

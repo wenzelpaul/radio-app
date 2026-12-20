@@ -1,0 +1,242 @@
+[
+  {
+    "id": "seed-dlf",
+    "name": "Deutschlandfunk",
+    "streamUrl": "https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3",
+    "countryCode": "DE",
+    "tags": ["Nachrichten", "News", "Information", "Politik"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-dlf-kultur",
+    "name": "Deutschlandfunk Kultur",
+    "streamUrl": "https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3",
+    "countryCode": "DE",
+    "tags": ["Kultur", "Culture", "Feuilleton", "Musik"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-dlf-nova",
+    "name": "Deutschlandfunk Nova",
+    "streamUrl": "https://st03.sslstream.dlf.de/dlf/03/128/mp3/stream.mp3",
+    "countryCode": "DE",
+    "tags": ["Kultur", "Wissen", "Talk", "Jugend"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-wdr5",
+    "name": "WDR 5",
+    "streamUrl": "https://wdr-wdr5-live.icecastssl.wdr.de/wdr/wdr5/live/mp3/128/stream.mp3",
+    "countryCode": "DE",
+    "tags": ["Nachrichten", "News", "Information", "Talk"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-wdr2",
+    "name": "WDR 2",
+    "streamUrl": "https://wdr-wdr2-rheinland.icecastssl.wdr.de/wdr/wdr2/rheinland/mp3/128/stream.mp3",
+    "countryCode": "DE",
+    "tags": ["Pop", "Nachrichten", "News"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-wdr3",
+    "name": "WDR 3",
+    "streamUrl": "https://dispatcher.rndfnk.com/wdr/wdr3/live/mp3/128/stream.mp3",
+    "countryCode": "DE",
+    "tags": ["Klassik", "Classique", "Classical", "Kultur"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-1live",
+    "name": "1LIVE",
+    "streamUrl": "https://dispatcher.rndfnk.com/wdr/1live/live/mp3/128/stream.mp3",
+    "countryCode": "DE",
+    "tags": ["Pop", "Rock", "Charts"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-swr3",
+    "name": "SWR3",
+    "streamUrl": "https://dispatcher.rndfnk.com/swr/swr3/live/mp3/128/stream.mp3",
+    "countryCode": "DE",
+    "tags": ["Pop", "Rock", "Charts"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-swr-aktuell",
+    "name": "SWR Aktuell",
+    "streamUrl": "https://dispatcher.rndfnk.com/swr/swraktuell/live/mp3/128/stream.mp3",
+    "countryCode": "DE",
+    "tags": ["Nachrichten", "News", "Information"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-bayern3",
+    "name": "Bayern 3",
+    "streamUrl": "https://dispatcher.rndfnk.com/br/br3/live/mp3/128/stream.mp3",
+    "countryCode": "DE",
+    "tags": ["Pop", "Rock", "Charts"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-br-klassik",
+    "name": "BR-Klassik",
+    "streamUrl": "https://dispatcher.rndfnk.com/br/brklassik/live/mp3/128/stream.mp3",
+    "countryCode": "DE",
+    "tags": ["Klassik", "Classique", "Classical", "Oper"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-radioeins",
+    "name": "radioeins",
+    "streamUrl": "https://dispatcher.rndfnk.com/rbb/radioeins/live/mp3/128/stream.mp3",
+    "countryCode": "DE",
+    "tags": ["Kultur", "Indie", "Rock", "Talk"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-fritz",
+    "name": "Fritz",
+    "streamUrl": "https://dispatcher.rndfnk.com/rbb/fritz/live/mp3/128/stream.mp3",
+    "countryCode": "DE",
+    "tags": ["Alternative", "Indie", "Rock", "Jugend"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-radio-bob",
+    "name": "Radio Bob",
+    "streamUrl": "https://streams.radiobob.de/bob-national/mp3-192/stream",
+    "countryCode": "DE",
+    "tags": ["Rock", "Classic Rock", "Metal"],
+    "codec": "MP3",
+    "bitrate": 192,
+    "isSeed": true
+  },
+  {
+    "id": "seed-rock-antenne",
+    "name": "Rock Antenne",
+    "streamUrl": "https://stream.rockantenne.de/rockantenne/stream/mp3",
+    "countryCode": "DE",
+    "tags": ["Rock", "Classic Rock"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-fluxfm",
+    "name": "FluxFM",
+    "streamUrl": "https://streams.fluxfm.de/FluxFM/mp3-128/stream",
+    "countryCode": "DE",
+    "tags": ["Alternative", "Indie", "Elektronik", "Electronic"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-klassik-radio",
+    "name": "Klassik Radio",
+    "streamUrl": "https://stream.klassikradio.de/klassikradio/mp3-192/stream",
+    "countryCode": "DE",
+    "tags": ["Klassik", "Classique", "Classical", "Soundtrack"],
+    "codec": "MP3",
+    "bitrate": 192,
+    "isSeed": true
+  },
+  {
+    "id": "seed-sunshine-live",
+    "name": "sunshine live",
+    "streamUrl": "https://stream.sunshine-live.de/live/mp3-192/stream",
+    "countryCode": "DE",
+    "tags": ["Elektronik", "Electronic", "Dance", "Techno"],
+    "codec": "MP3",
+    "bitrate": 192,
+    "isSeed": true
+  },
+  {
+    "id": "seed-france-inter",
+    "name": "France Inter",
+    "streamUrl": "https://icecast.radiofrance.fr/franceinter-midfi.mp3",
+    "countryCode": "FR",
+    "tags": ["Actualités", "Nachrichten", "News", "Talk"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-france-info",
+    "name": "France Info",
+    "streamUrl": "https://icecast.radiofrance.fr/franceinfo-midfi.mp3",
+    "countryCode": "FR",
+    "tags": ["Actualités", "Nachrichten", "News", "Information"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-france-culture",
+    "name": "France Culture",
+    "streamUrl": "https://icecast.radiofrance.fr/franceculture-midfi.mp3",
+    "countryCode": "FR",
+    "tags": ["Culture", "Kultur", "Wissen", "Talk"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-france-musique",
+    "name": "France Musique",
+    "streamUrl": "https://icecast.radiofrance.fr/francemusique-midfi.mp3",
+    "countryCode": "FR",
+    "tags": ["Classique", "Klassik", "Classical", "Jazz"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-fip",
+    "name": "FIP",
+    "streamUrl": "https://icecast.radiofrance.fr/fip-midfi.mp3",
+    "countryCode": "FR",
+    "tags": ["Musique", "Musik", "Jazz", "Éclectique", "Eclectic"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  },
+  {
+    "id": "seed-mouv",
+    "name": "Mouv'",
+    "streamUrl": "https://icecast.radiofrance.fr/mouv-midfi.mp3",
+    "countryCode": "FR",
+    "tags": ["Rap", "Hip-Hop", "Pop", "Urban"],
+    "codec": "MP3",
+    "bitrate": 128,
+    "isSeed": true
+  }
+]

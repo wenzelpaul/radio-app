@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wellenreiter</string>
+
+    <!-- Recherche et filtres -->
+    <string name="search_placeholder">Rechercher une station</string>
+    <string name="search_clear">Effacer la recherche</string>
+    <string name="filter_all">Toutes</string>
+    <string name="filter_germany">Allemagne</string>
+    <string name="filter_france">France</string>
+    <string name="filter_favorites">Favoris</string>
+
+    <!-- Sections -->
+    <string name="section_favorites">Favoris</string>
+    <string name="section_stations">Stations</string>
+    <string name="section_more_results">Autres stations</string>
+
+    <!-- États vides -->
+    <string name="empty_no_results_title">Aucune station trouvée</string>
+    <string name="empty_no_results_body">Essayez un autre terme de recherche ou modifiez le filtre.</string>
+    <string name="empty_no_favorites_title">Pas encore de favoris</string>
+    <string name="empty_no_favorites_body">Touchez l’étoile pour enregistrer des stations ici.</string>
+    <string name="reset_filters">Réinitialiser les filtres</string>
+
+    <!-- Recherche en ligne -->
+    <string name="search_loading">Recherche en cours …</string>
+    <string name="search_error">La recherche en ligne est indisponible. Seules les stations locales sont affichées.</string>
+    <string name="retry">Réessayer</string>
+
+    <!-- Stations -->
+    <string name="favorite_add">Ajouter aux favoris</string>
+    <string name="favorite_remove">Retirer des favoris</string>
+    <string name="country_germany">Allemagne</string>
+    <string name="country_france">France</string>
+    <string name="station_unknown">Station inconnue</string>
+
+    <!-- Lecteur -->
+    <string name="play">Lire</string>
+    <string name="pause">Pause</string>
+    <string name="stop">Arrêter</string>
+    <string name="status_playing">Lecture en cours</string>
+    <string name="status_buffering">Mise en mémoire tampon …</string>
+    <string name="status_paused">En pause</string>
+    <string name="status_stopped">Arrêté</string>
+    <string name="status_error">Flux indisponible</string>
+</resources>

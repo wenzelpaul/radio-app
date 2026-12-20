@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wellenreiter</string>
+
+    <!-- Search & filters -->
+    <string name="search_placeholder">Search stations</string>
+    <string name="search_clear">Clear search</string>
+    <string name="filter_all">All</string>
+    <string name="filter_germany">Germany</string>
+    <string name="filter_france">France</string>
+    <string name="filter_favorites">Favorites</string>
+
+    <!-- Sections -->
+    <string name="section_favorites">Favorites</string>
+    <string name="section_stations">Stations</string>
+    <string name="section_more_results">More stations</string>
+
+    <!-- Empty states -->
+    <string name="empty_no_results_title">No stations found</string>
+    <string name="empty_no_results_body">Try a different search term or change the filter.</string>
+    <string name="empty_no_favorites_title">No favorites yet</string>
+    <string name="empty_no_favorites_body">Tap the star to save stations here.</string>
+    <string name="reset_filters">Reset filters</string>
+
+    <!-- Online search -->
+    <string name="search_loading">Searching …</string>
+    <string name="search_error">Online search is currently unavailable. Showing local stations only.</string>
+    <string name="retry">Try again</string>
+
+    <!-- Stations -->
+    <string name="favorite_add">Add to favorites</string>
+    <string name="favorite_remove">Remove from favorites</string>
+    <string name="country_germany">Germany</string>
+    <string name="country_france">France</string>
+    <string name="station_unknown">Unknown station</string>
+
+    <!-- Player -->
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="stop">Stop</string>
+    <string name="status_playing">Playing</string>
+    <string name="status_buffering">Buffering …</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_stopped">Stopped</string>
+    <string name="status_error">Stream unavailable</string>
+</resources>
