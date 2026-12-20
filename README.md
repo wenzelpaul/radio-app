@@ -9,7 +9,7 @@ Schlanke Android-Internetradio-App für deutsche und französische Sender.
 - **Filter** nach Land (Alle / Deutschland / Frankreich) und Favoriten
 - **Favoriten** werden dauerhaft lokal gespeichert (DataStore)
 - **Hintergrundwiedergabe** über Media3/ExoPlayer mit `MediaSessionService`: Benachrichtigung mit Play/Pause/Stopp, Lockscreen- und Quick-Settings-Steuerung
-- **Mehrsprachige Oberfläche**: Deutsch, Englisch, Französisch – automatisch nach Systemsprache
+- **Mehrsprachige Oberfläche**: Deutsch, Englisch, Französisch – automatisch nach Systemsprache oder pro App in den Android-Einstellungen (App-Info → Sprache)
 - Material 3 mit Dynamic Color (ab Android 12) und eigenem Fallback-Farbschema (Hell/Dunkel)
 
 ## Technik

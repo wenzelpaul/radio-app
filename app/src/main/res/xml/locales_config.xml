@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Supported UI languages; exposes the Android 13+ per-app language picker in App info. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="de" />
+    <locale android:name="en" />
+    <locale android:name="fr" />
+</locale-config>

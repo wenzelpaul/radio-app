@@ -62,6 +62,7 @@ kopieren (Installation aus unbekannten Quellen erlauben).
 
 ### Sprachen & Darstellung
 - [ ] Systemsprache Deutsch / Englisch / Französisch → UI-Texte wechseln entsprechend
+- [ ] App-Info → Sprache: Deutsch, Englisch oder Französisch wählen → App startet mit gewählter Sprache neu; „Systemstandard“ stellt die Systemsprache wieder her
 - [ ] Heller und dunkler Modus
 - [ ] Edge-to-Edge: Inhalte werden nicht von Status- oder Navigationsleiste verdeckt
 
