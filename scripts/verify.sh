@@ -1,0 +1,143 @@
+#!/usr/bin/env bash
+# Compile check and unit-test runner for machines WITHOUT the Android SDK build tools
+# (for example this ARM Linux box, where Google's x86_64 aapt2/build-tools cannot run).
+#
+# It compiles every Kotlin source file with kotlinc against android.jar plus the resolved
+# Android libraries (including the Compose and kotlinx.serialization compiler plugins),
+# runs the JVM unit tests and checks that the Gradle build scripts configure.
+#
+# It does NOT produce an APK. For an installable APK use Android Studio or
+# `./gradlew assembleDebug` on a machine with the Android SDK, or the GitHub Actions workflow.
+#
+# Toolchain downloads are cached in $WELLENREITER_CACHE_DIR (default: ~/.cache/wellenreiter-verify).
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CACHE_DIR="${WELLENREITER_CACHE_DIR:-$HOME/.cache/wellenreiter-verify}"
+TOOLS_DIR="$CACHE_DIR/tools"
+WORK_DIR="$CACHE_DIR/verify"
+
+# Keep in sync with gradle/libs.versions.toml (Kotlin) and gradle-wrapper.properties (Gradle).
+KOTLIN_VERSION="2.2.21"
+GRADLE_VERSION="8.14.9"
+ANDROID_PLATFORM="36"
+ANDROID_PLATFORM_ZIP="platform-36_r02.zip"
+JUNIT_CONSOLE_VERSION="6.1.3"
+
+ARCH="$(uname -s)-$(uname -m)"
+case "$ARCH" in
+    Linux-x86_64) JDK_ARCH="x64" ;;
+    Linux-aarch64 | Linux-arm64) JDK_ARCH="aarch64" ;;
+    *)
+        echo "Unsupported platform: $ARCH (see AGENTS.md for alternatives)" >&2
+        exit 1
+        ;;
+esac
+
+mkdir -p "$TOOLS_DIR" "$WORK_DIR"
+
+download() {
+    local url="$1" dest="$2"
+    if [ -s "$dest" ]; then return 0; fi
+    echo "==> Downloading $url"
+    curl -fsSL --retry 3 -o "$dest.part" "$url"
+    mv "$dest.part" "$dest"
+}
+
+# --- 1. Toolchain (cached in $TOOLS_DIR) ---
+if [ ! -x "$TOOLS_DIR/jdk/bin/java" ]; then
+    download "https://api.adoptium.net/v3/binary/latest/21/ga/linux/${JDK_ARCH}/jdk/hotspot/normal/eclipse" "$TOOLS_DIR/jdk.tar.gz"
+    rm -rf "$TOOLS_DIR/jdk.tmp" && mkdir -p "$TOOLS_DIR/jdk.tmp"
+    tar -xzf "$TOOLS_DIR/jdk.tar.gz" -C "$TOOLS_DIR/jdk.tmp"
+    mv "$TOOLS_DIR/jdk.tmp"/jdk-* "$TOOLS_DIR/jdk"
+    rm -rf "$TOOLS_DIR/jdk.tmp" "$TOOLS_DIR/jdk.tar.gz"
+fi
+export JAVA_HOME="$TOOLS_DIR/jdk"
+export PATH="$JAVA_HOME/bin:$PATH"
+
+if [ ! -x "$TOOLS_DIR/kotlinc/bin/kotlinc" ]; then
+    download "https://github.com/JetBrains/kotlin/releases/download/v${KOTLIN_VERSION}/kotlin-compiler-${KOTLIN_VERSION}.zip" "$TOOLS_DIR/kotlinc.zip"
+    rm -rf "$TOOLS_DIR/kotlinc.tmp" && mkdir -p "$TOOLS_DIR/kotlinc.tmp"
+    unzip -q "$TOOLS_DIR/kotlinc.zip" -d "$TOOLS_DIR/kotlinc.tmp"
+    mv "$TOOLS_DIR/kotlinc.tmp/kotlinc" "$TOOLS_DIR/kotlinc"
+    rm -rf "$TOOLS_DIR/kotlinc.tmp" "$TOOLS_DIR/kotlinc.zip"
+fi
+
+# Use the regular (non-embeddable) compiler plugins: the embeddable variants need kotlin-compiler-embeddable.
+download "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-compose-compiler-plugin/${KOTLIN_VERSION}/kotlin-compose-compiler-plugin-${KOTLIN_VERSION}.jar" "$TOOLS_DIR/compose-plugin.jar"
+download "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-serialization-compiler-plugin/${KOTLIN_VERSION}/kotlin-serialization-compiler-plugin-${KOTLIN_VERSION}.jar" "$TOOLS_DIR/serialization-plugin.jar"
+download "https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/${JUNIT_CONSOLE_VERSION}/junit-platform-console-standalone-${JUNIT_CONSOLE_VERSION}.jar" "$TOOLS_DIR/junit-console.jar"
+
+if [ ! -f "$TOOLS_DIR/android.jar" ]; then
+    download "https://dl.google.com/android/repository/${ANDROID_PLATFORM_ZIP}" "$TOOLS_DIR/platform.zip"
+    unzip -q -o -j "$TOOLS_DIR/platform.zip" "android-${ANDROID_PLATFORM}/android.jar" -d "$TOOLS_DIR"
+    rm -f "$TOOLS_DIR/platform.zip"
+fi
+# Minimal fake SDK so that `gradle help` on the real project can find a platform.
+mkdir -p "$TOOLS_DIR/fake-sdk/platforms/android-${ANDROID_PLATFORM}"
+cp -f "$TOOLS_DIR/android.jar" "$TOOLS_DIR/fake-sdk/platforms/android-${ANDROID_PLATFORM}/android.jar"
+
+if [ ! -x "$TOOLS_DIR/gradle/bin/gradle" ]; then
+    download "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" "$TOOLS_DIR/gradle.zip"
+    rm -rf "$TOOLS_DIR/gradle.tmp" && mkdir -p "$TOOLS_DIR/gradle.tmp"
+    unzip -q "$TOOLS_DIR/gradle.zip" -d "$TOOLS_DIR/gradle.tmp"
+    mv "$TOOLS_DIR/gradle.tmp"/gradle-* "$TOOLS_DIR/gradle"
+    rm -rf "$TOOLS_DIR/gradle.tmp" "$TOOLS_DIR/gradle.zip"
+fi
+GRADLE="$TOOLS_DIR/gradle/bin/gradle"
+
+# --- 2. Resolve Android libraries as plain JARs (uses the shared Gradle module cache) ---
+rm -rf "$WORK_DIR" && mkdir -p "$WORK_DIR/gradle"
+cp "$ROOT_DIR/scripts/verify/settings.gradle.kts" "$WORK_DIR/settings.gradle.kts"
+cp "$ROOT_DIR/scripts/verify/build.gradle.kts" "$WORK_DIR/build.gradle.kts"
+cp "$ROOT_DIR/gradle/libs.versions.toml" "$WORK_DIR/gradle/libs.versions.toml"
+echo "==> Resolving Android dependencies"
+"$GRADLE" -p "$WORK_DIR" extractClasses --no-daemon -q --console=plain
+
+# --- 3. Generate an R stub from the resources (R is normally generated by AGP) ---
+echo "==> Generating R stub"
+python3 - "$ROOT_DIR" "$WORK_DIR/stub/R.kt" <<'PY'
+import os
+import re
+import sys
+
+root, out = sys.argv[1], sys.argv[2]
+res = os.path.join(root, 'app', 'src', 'main', 'res')
+strings = re.findall(r'<string name="([^"]+)"', open(os.path.join(res, 'values', 'strings.xml'), encoding='utf-8').read())
+drawables = sorted(f[:-4] for f in os.listdir(os.path.join(res, 'drawable')) if f.endswith('.xml'))
+lines = ['package de.wellenreiter.radio', '', 'object R {', '    object string {']
+lines += [f'        const val {s} = 1' for s in strings]
+lines += ['    }', '    object drawable {']
+lines += [f'        const val {d} = 1' for d in drawables]
+lines += ['    }', '}']
+os.makedirs(os.path.dirname(out), exist_ok=True)
+open(out, 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+PY
+
+# --- 4. Compile app + tests, run unit tests ---
+DEPS="$(find "$WORK_DIR/build/deps" -name '*.jar' ! -name '*desktop*' ! -name '*jvmstubs*' | sort | tr '\n' ':')"
+ANDROID_JAR="$TOOLS_DIR/android.jar"
+KOTLINC="$TOOLS_DIR/kotlinc/bin/kotlinc"
+PLUGINS=(-Xplugin="$TOOLS_DIR/compose-plugin.jar" -Xplugin="$TOOLS_DIR/serialization-plugin.jar")
+
+echo "==> Compiling app sources"
+"$KOTLINC" -classpath "${ANDROID_JAR}:${DEPS}" "${PLUGINS[@]}" -jvm-target 17 \
+    -d "$WORK_DIR/out/main" \
+    $(find "$ROOT_DIR/app/src/main/java" -name '*.kt' | sort) "$WORK_DIR/stub/R.kt"
+
+echo "==> Compiling unit tests"
+"$KOTLINC" -classpath "$WORK_DIR/out/main:${ANDROID_JAR}:${DEPS}:$TOOLS_DIR/junit-console.jar" -jvm-target 17 \
+    -d "$WORK_DIR/out/test" \
+    $(find "$ROOT_DIR/app/src/test/java" -name '*.kt' | sort)
+
+echo "==> Running unit tests"
+TEST_CP="$WORK_DIR/out/test:$WORK_DIR/out/main:${ANDROID_JAR}:${DEPS}:$TOOLS_DIR/junit-console.jar"
+# Unit tests read app/src/main/assets/stations.json relative to the app module directory.
+(cd "$ROOT_DIR/app" && "$JAVA_HOME/bin/java" -jar "$TOOLS_DIR/junit-console.jar" execute \
+    --class-path "$TEST_CP" --scan-class-path "$WORK_DIR/out/test" --details=summary --disable-banner)
+
+# --- 5. Validate the Gradle build scripts (configuration only, no Android build) ---
+echo "==> Validating Gradle build scripts (gradle help)"
+ANDROID_HOME="$TOOLS_DIR/fake-sdk" "$GRADLE" -p "$ROOT_DIR" help --no-daemon -q --console=plain >/dev/null
+
+echo "==> OK: sources compile, unit tests pass, Gradle scripts configure"

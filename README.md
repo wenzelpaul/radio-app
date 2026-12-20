@@ -52,6 +52,8 @@ app/src/main/java/de/wellenreiter/radio/
     └── theme/                   # Material-3-Theme
 app/src/main/assets/stations.json   # kuratierte Senderliste
 app/src/test/...                    # Unit-Tests
+scripts/verify.sh                   # Compile-Check + Tests ohne Android-SDK (ARM-Rechner)
+AGENTS.md                           # Toolchain-/Agent-Doku (Java, SDK, Cache, Architektur)
 ```
 
 ## Senderquellen
@@ -61,17 +63,22 @@ app/src/test/...                    # Unit-Tests
 
 Klartext-HTTP ist erlaubt (`usesCleartextTraffic="true"`), da viele kleine Sender nur HTTP-Streams anbieten. HTTPS-Streams werden in der Basisliste ausschließlich verwendet.
 
-## Bauen & Testen
+## Bauen & Ausführen
 
-Voraussetzungen: JDK 17+ und Android SDK (Platform 36). Am einfachsten das Projekt in Android Studio öffnen.
+Voraussetzungen: **JDK 17+** (JDK 21 empfohlen) und das **Android SDK** mit Platform 36 und Build-Tools 35.0.0 (AGP-Standard), Lizenzen akzeptiert. Am einfachsten das Projekt in **Android Studio** öffnen, Gradle synchronisieren lassen und auf einem Gerät/Emulator mit Android 15 (API 35) oder neuer starten.
+
+Per Kommandozeile (im Projektordner):
 
 ```bash
-./gradlew assembleDebug        # Debug-APK bauen
-./gradlew testDebugUnitTest    # Unit-Tests ausführen
+./gradlew assembleDebug        # Debug-APK bauen -> app/build/outputs/apk/debug/app-debug.apk
 ./gradlew installDebug         # auf angeschlossenem Gerät installieren
+./gradlew testDebugUnitTest    # Unit-Tests ausführen
+./gradlew lint                 # Android Lint
 ```
 
-Der GitHub-Actions-Workflow (`.github/workflows/android.yml`) baut bei jedem Push auf `main` und öffnet Pull Requests und führt die Unit-Tests aus.
+**Ohne lokales Android SDK:** Der GitHub-Actions-Workflow (`.github/workflows/android.yml`) baut bei jedem Push auf `main` und bei Pull Requests `assembleDebug` inklusive Unit-Tests und stellt die Debug-APK als Artefakt `app-debug` bereit.
+
+**Hinweis zur Entwicklungsmaschine:** Auf dem ARM-Linux-Rechner, auf dem das Projekt erstellt wurde, fehlt die Android-Toolchain (Google veröffentlicht `aapt2`/Build-Tools nur für x86_64). Dort lässt sich kein APK bauen, aber Quellen und Tests lassen sich mit `./scripts/verify.sh` prüfen (kompiliert alle Kotlin-Quellen gegen `android.jar` + AndroidX, führt die Unit-Tests aus und validiert die Gradle-Skripte). Details zu Toolchain-Pfaden, Cache und Arbeitsweise stehen in [`AGENTS.md`](AGENTS.md).
 
 ## Berechtigungen
 
