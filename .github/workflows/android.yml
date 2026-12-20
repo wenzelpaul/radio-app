@@ -1,9 +1,34 @@
 name: Android CI
 
+# Runs only when app code, resources/assets or build configuration changed.
+# Docs-only changes (README.md, AGENTS.md, docs/**), .editorconfig, .gitignore and
+# scripts/** intentionally do not trigger a build.
 on:
   push:
     branches: [main]
+    paths:
+      - "app/src/**"
+      - "app/build.gradle.kts"
+      - "app/proguard-rules.pro"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle.properties"
+      - "gradle/**"
+      - "gradlew"
+      - "gradlew.bat"
+      - ".github/workflows/android.yml"
   pull_request:
+    paths:
+      - "app/src/**"
+      - "app/build.gradle.kts"
+      - "app/proguard-rules.pro"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle.properties"
+      - "gradle/**"
+      - "gradlew"
+      - "gradlew.bat"
+      - ".github/workflows/android.yml"
 
 jobs:
   build:

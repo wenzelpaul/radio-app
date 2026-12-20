@@ -170,9 +170,14 @@ Requirements: JDK 17+ (JDK 21 recommended), Android SDK Platform 36, Build-Tools
   behavior changes, update the checklist if needed and add a row for every new device test;
   never delete old rows. Current status: v0.1.0 (commit `642631b`) passed on Google Pixel 7
   (Android 17) and Fairphone 4 (Android 15).
-- **CI:** `.github/workflows/android.yml` runs on pushes to `main` and pull requests:
-  `./gradlew assembleDebug testDebugUnitTest`, then uploads `app-debug` (the APK). The
-  private repo is `wenzelpaul/radio-app`; `gh run download -n app-debug` fetches the APK.
+- **CI:** `.github/workflows/android.yml` runs on pushes to `main` and pull requests, but only
+  when app code/build files changed (`app/src/**`, `app/build.gradle.kts`,
+  `app/proguard-rules.pro`, root Gradle files, `gradle/**`, `gradlew*`, and the workflow
+  itself). Docs-only changes (`README.md`, `AGENTS.md`, `docs/**`), `.editorconfig`,
+  `.gitignore` and `scripts/**` do not trigger a run — keep new build-relevant paths in sync
+  with the `paths` filter in the workflow. It runs `./gradlew assembleDebug
+  testDebugUnitTest`, then uploads `app-debug` (the APK). The private repo is
+  `wenzelpaul/radio-app`; `gh run download -n app-debug` fetches the APK.
 
 ## Version pinning / upgrade notes
 

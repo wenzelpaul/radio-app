@@ -77,7 +77,7 @@ Per Kommandozeile (im Projektordner):
 ./gradlew lint                 # Android Lint
 ```
 
-**Ohne lokales Android SDK:** Der GitHub-Actions-Workflow (`.github/workflows/android.yml`) baut bei jedem Push auf `main` und bei Pull Requests `assembleDebug` inklusive Unit-Tests und stellt die Debug-APK als Artefakt `app-debug` bereit.
+**Ohne lokales Android SDK:** Der GitHub-Actions-Workflow (`.github/workflows/android.yml`) baut bei Pushes auf `main` und bei Pull Requests `assembleDebug` inklusive Unit-Tests und stellt die Debug-APK als Artefakt `app-debug` bereit. Er läuft nur, wenn sich etwas am App-Code, an Ressourcen/Assets oder an den Build-Dateien geändert hat – reine Doku-Änderungen (`README.md`, `AGENTS.md`, `docs/**`) lösen keinen Build aus.
 
 **Hinweis zur Entwicklungsmaschine:** Auf dem ARM-Linux-Rechner, auf dem das Projekt erstellt wurde, fehlt die Android-Toolchain (Google veröffentlicht `aapt2`/Build-Tools nur für x86_64). Dort lässt sich kein APK bauen, aber Quellen und Tests lassen sich mit `./scripts/verify.sh` prüfen (kompiliert alle Kotlin-Quellen gegen `android.jar` + AndroidX, führt die Unit-Tests aus und validiert die Gradle-Skripte). Details zu Toolchain-Pfaden, Cache und Arbeitsweise stehen in [`AGENTS.md`](AGENTS.md).
 
