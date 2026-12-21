@@ -79,12 +79,20 @@ Per Kommandozeile (im Projektordner):
 
 **Ohne lokales Android SDK:** Der GitHub-Actions-Workflow (`.github/workflows/android.yml`) baut bei Pushes auf `main` und bei Pull Requests `assembleDebug` inklusive Unit-Tests und stellt die Debug-APK als Artefakt `app-debug` bereit. Er läuft nur, wenn sich etwas am App-Code, an Ressourcen/Assets oder an den Build-Dateien geändert hat – reine Doku-Änderungen (`README.md`, `AGENTS.md`, `docs/**`) lösen keinen Build aus.
 
+## Releases
+
+Fertige, signierte APKs stehen auf der GitHub-Seite des Projekts unter **Releases** zum Download bereit (jeweils als `wellenreiter-vX.Y.Z.apk`). Die APK lässt sich direkt auf einem Gerät mit Android 15 oder neuer installieren; spätere Versionen aktualisieren die App direkt, ohne Favoriten zu verlieren.
+
+> Hinweis: Wer zuvor eine Debug-APK aus dem Actions-Artefakt installiert hatte, muss diese einmal deinstallieren – sie ist mit einem anderen Schlüssel signiert.
+
+Ein neues Release wird von Maintainern so erstellt: `versionCode` und `versionName` in `app/build.gradle.kts` erhöhen, committen, dann einen passenden Tag `vX.Y.Z` pushen. Der Workflow `.github/workflows/release.yml` prüft Tag und Version, baut und testet die Release-APK, signiert sie und legt automatisch ein GitHub-Release mit APK-Anhang an.
+
 **Hinweis zur Entwicklungsmaschine:** Auf dem ARM-Linux-Rechner, auf dem das Projekt erstellt wurde, fehlt die Android-Toolchain (Google veröffentlicht `aapt2`/Build-Tools nur für x86_64). Dort lässt sich kein APK bauen, aber Quellen und Tests lassen sich mit `./scripts/verify.sh` prüfen (kompiliert alle Kotlin-Quellen gegen `android.jar` + AndroidX, führt die Unit-Tests aus und validiert die Gradle-Skripte). Details zu Toolchain-Pfaden, Cache und Arbeitsweise stehen in [`AGENTS.md`](AGENTS.md).
 
 ## Tests
 
 - **Unit-Tests:** `./gradlew testDebugUnitTest` (bzw. `./scripts/verify.sh` ohne Android-SDK) – Kataloglogik, radio-browser-Mapping, Favoriten-Codec, Senderliste.
-- **CI:** GitHub Actions baut die Debug-APK und führt die Unit-Tests bei jedem Push auf `main` und bei Pull Requests aus.
+- **CI:** GitHub Actions baut die Debug-APK und führt die Unit-Tests bei jedem Push auf `main` und bei Pull Requests aus. Version-Tags (`vX.Y.Z`) lösen zusätzlich `.github/workflows/release.yml` aus, das eine signierte Release-APK baut und als GitHub-Release veröffentlicht.
 - **Gerätetests:** Manuelle Tests auf echten Geräten mit Checkliste und Historie in [`docs/DEVICE_TESTS.md`](docs/DEVICE_TESTS.md). Zuletzt bestanden auf Google Pixel 7 (Android 17) und Fairphone 4 (Android 15) mit Version 0.1.0.
 
 ## Berechtigungen

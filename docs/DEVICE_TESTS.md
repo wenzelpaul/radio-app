@@ -1,20 +1,35 @@
 # Gerätetests
 
-Manuelle Tests auf echten Geräten. Die App wird über GitHub Actions gebaut
-(Workflow „Android CI“ → Artefakt `app-debug`) und auf den Geräten installiert.
+Manuelle Tests auf echten Geräten. Release-APKs werden über GitHub Actions gebaut
+und auf der GitHub-Seite unter **Releases** veröffentlicht; zusätzlich gibt es den
+Workflow „Android CI“ mit dem Artefakt `app-debug` für Debug-Builds.
 
 ## Getestete Builds
 
 | Datum | Version | Commit | Gerät | Android | Ergebnis |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-20 | 0.1.0 (Debug-APK aus CI) | `642631b` | Google Pixel 7 | 17 | ✅ bestanden |
-| 2026-12-20 | 0.1.0 (Debug-APK aus CI) | `642631b` | Fairphone 4 | 15 | ✅ bestanden |
+| 2026-12-20 | 0.1.0 (Debug-APK aus CI) | `38f053a` | Google Pixel 7 | 17 | ✅ bestanden |
+| 2026-12-20 | 0.1.0 (Debug-APK aus CI) | `38f053a` | Fairphone 4 | 15 | ✅ bestanden |
 
-Beide Geräte wurden mit der Debug-APK aus dem CI-Lauf zu Commit `642631b` getestet;
+Beide Geräte wurden mit der Debug-APK aus dem CI-Lauf zu Commit `38f053a` getestet;
 laut Tester funktionierte alles (Rückmeldung: „hat alles funktioniert“). Die unten
 stehende Checkliste dient als Referenz für weitere Testläufe und Regressionstests.
 
 ## APK auf ein Gerät bringen
+
+```bash
+# Release-APK von der GitHub-Releases-Seite herunterladen (oder per gh)
+gh release download -R wenzelpaul/radio-app v0.1.1 -p 'wellenreiter-*.apk' -D ./apk
+
+# Per USB (USB-Debugging aktiviert) installieren
+adb install -r ./apk/wellenreiter-v0.1.1.apk
+```
+
+Alternativ die APK direkt von der GitHub-Releases-Seite herunterladen und auf das Gerät
+kopieren (Installation aus unbekannten Quellen erlauben). Wer zuvor eine Debug-APK aus
+CI installiert hatte, muss diese einmal deinstallieren (andere Signatur).
+
+Für Debug-Builds aus dem CI-Workflow:
 
 ```bash
 # Debug-APK vom letzten erfolgreichen CI-Lauf herunterladen
@@ -23,9 +38,6 @@ gh run download -R wenzelpaul/radio-app -n app-debug -D ./apk
 # Per USB (USB-Debugging aktiviert) installieren
 adb install -r ./apk/app-debug.apk
 ```
-
-Alternativ die APK direkt von der GitHub-Actions-Seite herunterladen und auf das Gerät
-kopieren (Installation aus unbekannten Quellen erlauben).
 
 ## Checkliste
 

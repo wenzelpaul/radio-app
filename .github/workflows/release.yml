@@ -1,0 +1,134 @@
+name: Release
+
+# Builds a signed release APK when a version tag (vX.Y.Z) is pushed and publishes it
+# as a GitHub Release. Can also be triggered manually with a tag input to publish
+# an existing tag retroactively (e.g. v0.1.0, whose commit predates this workflow).
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build and publish (e.g. v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Determine and validate tag/version
+        id: meta
+        env:
+          REQUESTED_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          TAG="$REQUESTED_TAG"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '$TAG' muss dem Format vX.Y.Z entsprechen."
+            exit 1
+          fi
+          VERSION="${TAG#v}"
+          VERSION_NAME=$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts | head -n1)
+          if [ "$VERSION" != "$VERSION_NAME" ]; then
+            echo "::error::Tag $TAG passt nicht zu versionName '$VERSION_NAME' in app/build.gradle.kts."
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Baue $TAG (versionName $VERSION_NAME)"
+
+      # The release keystore is kept in repository secrets (backed up by the owner
+      # outside this repo; see AGENTS.md). It is never committed.
+      - name: Decode release keystore
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "$RELEASE_KEYSTORE_BASE64" ]; then
+            echo "::error::Secret RELEASE_KEYSTORE_BASE64 fehlt."
+            exit 1
+          fi
+          KEYSTORE="$RUNNER_TEMP/wellenreiter-release.keystore"
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
+          echo "WELLENREITER_RELEASE_KEYSTORE=$KEYSTORE" >> "$GITHUB_ENV"
+
+      # Signing happens after the Gradle build with the Android SDK's zipalign and
+      # apksigner. This also works for older tags (e.g. v0.1.0) whose Gradle file
+      # had no release signing configuration yet.
+      - name: Build, test and sign release APK
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ./gradlew assembleRelease testDebugUnitTest --stacktrace
+
+          UNSIGNED_APK=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n1)
+          if [ -z "$UNSIGNED_APK" ]; then
+            echo "::error::Keine Release-APK in app/build/outputs/apk/release gefunden."
+            exit 1
+          fi
+
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BUILD_TOOLS=$(find "$SDK_ROOT/build-tools" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -n1)
+          ZIPALIGN="$BUILD_TOOLS/zipalign"
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+          if [ ! -x "$ZIPALIGN" ] || [ ! -x "$APKSIGNER" ]; then
+            echo "::error::zipalign/apksigner nicht in $BUILD_TOOLS gefunden."
+            exit 1
+          fi
+
+          mkdir -p dist
+          APK="dist/wellenreiter-v${{ steps.meta.outputs.version }}.apk"
+          ALIGNED="$RUNNER_TEMP/wellenreiter-aligned.apk"
+          "$ZIPALIGN" -f -p 4 "$UNSIGNED_APK" "$ALIGNED"
+          "$APKSIGNER" sign \
+            --ks "$WELLENREITER_RELEASE_KEYSTORE" \
+            --ks-key-alias "$RELEASE_KEY_ALIAS" \
+            --ks-pass env:RELEASE_KEYSTORE_PASSWORD \
+            --key-pass env:RELEASE_KEY_PASSWORD \
+            --out "$APK" "$ALIGNED"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          ls -lh "$APK"
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          APK="dist/wellenreiter-${TAG}.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            NOTES=$(cat <<'EOF'
+          **Installation:** APK herunterladen und auf dem Android-Gerät installieren (Android 15 oder neuer; „Installation aus unbekannten Quellen“ erlauben).
+
+          **Hinweis:** Falls zuvor eine Debug-APK aus GitHub Actions installiert war, diese einmal deinstallieren – sie ist mit einem anderen Schlüssel signiert und kann nicht direkt aktualisiert werden. Ab dieser Version funktionieren spätere Updates direkt über die APK aus dem Release.
+          EOF
+          )
+            gh release create "$TAG" "$APK" \
+              --verify-tag \
+              --title "Wellenreiter $TAG" \
+              --notes "$NOTES" \
+              --generate-notes
+          fi

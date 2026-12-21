@@ -46,6 +46,7 @@ app/src/main/res/                    # strings (de default, en, fr), drawables, 
 app/src/test/java/de/wellenreiter/radio/data/   # JUnit 4 unit tests
 docs/DEVICE_TESTS.md                 # manual device-test checklist + tested builds table
 .github/workflows/android.yml        # CI: assembleDebug + testDebugUnitTest
+.github/workflows/release.yml        # Tag vX.Y.Z -> signed APK + GitHub Release
 ```
 
 ## Toolchain & environment (read this first)
@@ -125,8 +126,20 @@ Requirements: JDK 17+ (JDK 21 recommended), Android SDK Platform 36, Build-Tools
   `WELLENREITER_DEBUG_KEYSTORE`, which `app/build.gradle.kts` uses for the `debug`
   signing config, so successive debug APKs share a signature and update in place. Never
   commit the keystore; fork PRs without the secret fall back to an ephemeral key.
-- Release builds enable R8 (`isMinifyEnabled`/`isShrinkResources`); no signing config is
-  committed — never commit keystores or `keystore.properties`.
+- Release builds enable R8 (`isMinifyEnabled`/`isShrinkResources`); Gradle does not sign
+  them — the release workflow signs the unsigned APK afterwards with `zipalign`/`apksigner`.
+  Never commit keystores or `keystore.properties`.
+- **Release signing / GitHub Releases:** `.github/workflows/release.yml` runs on version tags
+  `vX.Y.Z` and via `workflow_dispatch` with a `tag` input (used to backfill v0.1.0, whose
+  commit predates the workflow). It checks that the tag matches `versionName`, runs
+  `./gradlew assembleRelease testDebugUnitTest`, signs the unsigned APK with the Android
+  SDK's `zipalign`/`apksigner`, and publishes `wellenreiter-vX.Y.Z.apk` as a GitHub Release
+  (with generated notes and an install hint). Signing uses a dedicated release keystore
+  stored in repository secrets `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`,
+  `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`; the owner keeps the only backup outside the
+  repo. It is a different key from the debug keystore, so existing debug installs require a
+  one-time uninstall before installing a release APK. To publish: bump `versionCode` and
+  `versionName` in `app/build.gradle.kts`, commit, create tag `vX.Y.Z` and push it.
 
 ## Architecture notes
 
@@ -173,7 +186,7 @@ Requirements: JDK 17+ (JDK 21 recommended), Android SDK Platform 36, Build-Tools
 - **Device tests:** `docs/DEVICE_TESTS.md` holds the manual test checklist and the table of
   tested builds (date, version, commit, device, Android version, result). When user-facing
   behavior changes, update the checklist if needed and add a row for every new device test;
-  never delete old rows. Current status: v0.1.0 (commit `642631b`) passed on Google Pixel 7
+  never delete old rows. Current status: v0.1.0 (commit `38f053a`) passed on Google Pixel 7
   (Android 17) and Fairphone 4 (Android 15).
 - **CI:** `.github/workflows/android.yml` runs on pushes to `main` and pull requests, but only
   when app code/build files changed (`app/src/**`, `app/build.gradle.kts`,
@@ -183,6 +196,11 @@ Requirements: JDK 17+ (JDK 21 recommended), Android SDK Platform 36, Build-Tools
   with the `paths` filter in the workflow. It runs `./gradlew assembleDebug
   testDebugUnitTest`, then uploads `app-debug` (the APK). The private repo is
   `wenzelpaul/radio-app`; `gh run download -n app-debug` fetches the APK.
+- **Releases:** tags `vX.Y.Z` trigger `.github/workflows/release.yml`, which publishes the
+  signed APK under GitHub Releases (`gh release view vX.Y.Z` / `gh release download`). The
+  `workflow_dispatch` trigger takes a `tag` input for re-running or backfilling an existing
+  tag. `.github/workflows/release.yml` must be present on the default branch (`main`) for
+  manual dispatch to work.
 
 ## Version pinning / upgrade notes
 
@@ -200,4 +218,4 @@ kotlinx.serialization 1.9.0 is the last release built with Kotlin 2.2 (1.10+ nee
   GitHub Actions instead. Device tests are manual and tracked in `docs/DEVICE_TESTS.md`.
 - No instrumented/UI tests; UI is verified by compilation plus manual device tests.
 - Ideas: sleep timer, recently played, custom stream URL entry, Android Auto, logos for the
-  seed stations, home-screen widget, release signing (AAB) for a Play Store release.
+  seed stations, home-screen widget, Play Store listing (AAB + store signing).
