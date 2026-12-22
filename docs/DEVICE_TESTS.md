@@ -87,6 +87,15 @@ adb install -r ./apk/app-debug.apk
 - [ ] Keine Treffer → „Keine Sender gefunden“ + „Filter zurücksetzen“
 - [ ] Flugmodus + Suche → Hinweisbanner zur nicht verfügbaren Online-Suche, lokale Sender bleiben nutzbar
 
+### Zuletzt gehört & Wiederherstellung
+- [ ] Sender starten → erscheint oben im Abschnitt „Zuletzt gehört“; zuletzt gestarteter Sender steht oben, keine Duplikate, maximal 10 Einträge
+- [ ] Favorit aus „Zuletzt gehört“ → erscheint unter „Favoriten“ und nicht doppelt unter „Zuletzt gehört“ oder „Sender“
+- [ ] Suche und Länderfilter gelten auch für „Zuletzt gehört“ (auch zuletzt gehörte Online-Sender)
+- [ ] App-Neustart nach Wiedergabe → letzter Sender erscheint pausiert in der Mini-Player-Leiste, startet nicht automatisch; Play setzt die Wiedergabe fort
+- [ ] App-Neustart bei laufender Wiedergabe → laufender Sender bleibt erhalten und wird nicht durch den letzten Sender überschrieben
+- [ ] App-Neustart ohne vorherige Wiedergabe → keine Mini-Player-Leiste
+- [ ] Zuletzt gehörter Online-Sender bleibt nach App-Neustart abspielbar (inkl. Logo/Infos)
+
 ### Favoriten
 - [ ] Stern in der Senderzeile → Sender erscheint im Abschnitt „Favoriten“
 - [ ] Favorit eines Online-Senders (radio-browser.info) bleibt nach App-Neustart erhalten und ist abspielbar

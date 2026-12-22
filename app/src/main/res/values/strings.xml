@@ -12,6 +12,7 @@
 
     <!-- Abschnitte -->
     <string name="section_favorites">Favoriten</string>
+    <string name="section_recent">Zuletzt gehört</string>
     <string name="section_stations">Sender</string>
     <string name="section_more_results">Weitere Sender</string>
 

@@ -1,6 +1,6 @@
 package de.wellenreiter.radio.data
 
-enum class StationSectionTitle { FAVORITES, STATIONS, MORE_RESULTS }
+enum class StationSectionTitle { FAVORITES, RECENT, STATIONS, MORE_RESULTS }
 
 data class StationSection(
     val title: StationSectionTitle,
@@ -60,7 +60,8 @@ object StationCatalog {
     /**
      * Builds the sections shown on the home screen:
      * - favorites that match the query/country
-     * - bundled seed stations that match the query/country
+     * - recently played stations (excluding favorites) that match the query/country
+     * - bundled seed stations that match the query/country, excluding favorites and recent
      * - remote radio-browser results (only while searching) without duplicates
      */
     fun buildSections(
@@ -70,6 +71,7 @@ object StationCatalog {
         query: String,
         countryCode: String?,
         favoritesOnly: Boolean,
+        recent: List<Station> = emptyList(),
     ): List<StationSection> {
         val favoriteMatches = dedupe(
             favorites.filter { matchesQuery(it, query) && matchesCountry(it, countryCode) },
@@ -81,20 +83,27 @@ object StationCatalog {
             )
         }
 
-        val seedMatches = excludeDuplicates(
-            dedupe(seeds.filter { matchesQuery(it, query) && matchesCountry(it, countryCode) }),
+        val recentMatches = excludeDuplicates(
+            dedupe(recent.filter { matchesQuery(it, query) && matchesCountry(it, countryCode) }),
             favoriteMatches,
         )
+        val seedMatches = excludeDuplicates(
+            dedupe(seeds.filter { matchesQuery(it, query) && matchesCountry(it, countryCode) }),
+            favoriteMatches + recentMatches,
+        )
 
-        val sections = ArrayList<StationSection>(3)
+        val sections = ArrayList<StationSection>(4)
         if (favoriteMatches.isNotEmpty()) {
             sections += StationSection(StationSectionTitle.FAVORITES, favoriteMatches)
+        }
+        if (recentMatches.isNotEmpty()) {
+            sections += StationSection(StationSectionTitle.RECENT, recentMatches)
         }
         if (seedMatches.isNotEmpty()) {
             sections += StationSection(StationSectionTitle.STATIONS, seedMatches)
         }
         if (query.isNotBlank()) {
-            val more = excludeDuplicates(dedupe(remoteResults), favoriteMatches + seedMatches)
+            val more = excludeDuplicates(dedupe(remoteResults), favoriteMatches + recentMatches + seedMatches)
                 .filter { matchesCountry(it, countryCode) }
             if (more.isNotEmpty()) {
                 sections += StationSection(StationSectionTitle.MORE_RESULTS, more)

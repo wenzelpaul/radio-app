@@ -12,6 +12,7 @@
 
     <!-- Sections -->
     <string name="section_favorites">Favorites</string>
+    <string name="section_recent">Recently played</string>
     <string name="section_stations">Stations</string>
     <string name="section_more_results">More stations</string>
 

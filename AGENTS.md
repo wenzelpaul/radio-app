@@ -154,9 +154,16 @@ Requirements: JDK 17+ (JDK 21 recommended), Android SDK Platform 36, Build-Tools
   (350 ms) → `collectLatest` → `RadioBrowserApi.searchStations`. Cancellation exceptions are
   rethrown; any other error sets `failed = true` (UI shows a retry banner). No remote search
   when the query is blank or the favorites-only filter is active.
-- **Sections:** Favorites always come first; seed stations exclude favorites; remote results
-  are only added while a query is active and exclude anything already shown (dedupe by
-  normalized stream URL and normalized name, see `StationCatalog`).
+- **Sections:** Favorites always come first, followed by recently played stations (excluding
+  favorites); seed stations exclude favorites and recent stations; remote results are only
+  added while a query is active and exclude anything already shown (dedupe by normalized
+  stream URL and normalized name, see `StationCatalog`). Recently played stations (max 10,
+  most recent first, `RecentStations.add`) are persisted in `StationSettings` and also
+  searched/filtered like other local stations.
+- **Restore last station:** If no playback is active when the `MediaController` connects,
+  `RadioViewModel` sets the last played station as the current media item without preparing
+  or autoplaying it, so it appears paused in the player bar. Starting a station records it
+  via `StationSettings.recordPlayed`.
 - **Playback:** `RadioPlaybackService` owns `ExoPlayer` (audio focus, becoming-noisy,
   network wake mode) and a `MediaSession`. Media3 automatically provides the notification,
   lock-screen and quick-settings controls. The ViewModel connects via `MediaController`

@@ -136,4 +136,77 @@ class StationCatalogTest {
         assertEquals(listOf(StationSectionTitle.STATIONS), sections.map { it.title })
         assertEquals(listOf("fip"), sections[0].stations.map { it.id })
     }
+
+    @Test
+    fun buildSections_putsRecentAfterFavoritesAndExcludesDuplicates() {
+        val extra = station("extra", "Radio Extra")
+        val sections = StationCatalog.buildSections(
+            favorites = listOf(dlf),
+            seeds = listOf(dlf, dlfNova, fip, extra),
+            remoteResults = emptyList(),
+            query = "",
+            countryCode = null,
+            favoritesOnly = false,
+            recent = listOf(fip, dlf, dlfNova),
+        )
+
+        assertEquals(
+            listOf(
+                StationSectionTitle.FAVORITES,
+                StationSectionTitle.RECENT,
+                StationSectionTitle.STATIONS,
+            ),
+            sections.map { it.title },
+        )
+        assertEquals(listOf("dlf"), sections[0].stations.map { it.id })
+        assertEquals(listOf("fip", "nova"), sections[1].stations.map { it.id })
+        assertEquals(listOf("extra"), sections[2].stations.map { it.id })
+    }
+
+    @Test
+    fun buildSections_findsMatchingRecentStationsAndHidesRemoteDuplicates() {
+        val remoteDuplicate = station("remote-dup", "FIP", url = "https://mirror.example/fip")
+        val remoteNew = station(
+            id = "remote-new",
+            name = "FIP Autre",
+            url = "https://remote.example/fip-autre",
+            country = "FR",
+        )
+        val sections = StationCatalog.buildSections(
+            favorites = emptyList(),
+            seeds = listOf(dlf, dlfNova, fip),
+            remoteResults = listOf(remoteDuplicate, remoteNew),
+            query = "fip",
+            countryCode = null,
+            favoritesOnly = false,
+            recent = listOf(fip),
+        )
+
+        assertEquals(
+            listOf(StationSectionTitle.RECENT, StationSectionTitle.MORE_RESULTS),
+            sections.map { it.title },
+        )
+        assertEquals(listOf("fip"), sections[0].stations.map { it.id })
+        assertEquals(listOf("remote-new"), sections[1].stations.map { it.id })
+    }
+
+    @Test
+    fun buildSections_filtersRecentByCountry() {
+        val sections = StationCatalog.buildSections(
+            favorites = emptyList(),
+            seeds = listOf(dlf, dlfNova, fip),
+            remoteResults = emptyList(),
+            query = "",
+            countryCode = "DE",
+            favoritesOnly = false,
+            recent = listOf(fip, dlfNova),
+        )
+
+        assertEquals(
+            listOf(StationSectionTitle.RECENT, StationSectionTitle.STATIONS),
+            sections.map { it.title },
+        )
+        assertEquals(listOf("nova"), sections[0].stations.map { it.id })
+        assertEquals(listOf("dlf"), sections[1].stations.map { it.id })
+    }
 }

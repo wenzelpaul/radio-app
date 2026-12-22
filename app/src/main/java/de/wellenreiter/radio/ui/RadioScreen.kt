@@ -330,6 +330,7 @@ private fun SearchErrorBanner(onRetry: () -> Unit) {
 private fun SectionHeader(title: StationSectionTitle) {
     val text = when (title) {
         StationSectionTitle.FAVORITES -> stringResource(R.string.section_favorites)
+        StationSectionTitle.RECENT -> stringResource(R.string.section_recent)
         StationSectionTitle.STATIONS -> stringResource(R.string.section_stations)
         StationSectionTitle.MORE_RESULTS -> stringResource(R.string.section_more_results)
     }

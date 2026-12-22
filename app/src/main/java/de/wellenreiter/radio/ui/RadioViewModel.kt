@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -74,13 +75,20 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     private val favorites: StateFlow<List<Station>> = settings.favorites
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    private val recentStations: StateFlow<List<Station>> = settings.recentStations
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    private val stationLists = combine(favorites, recentStations) { favorites, recent ->
+        favorites to recent
+    }
+
     private val catalogState: StateFlow<CatalogUiState> = combine(
-        favorites,
+        stationLists,
         query,
         countryFilter,
         favoritesOnly,
         remoteState,
-    ) { favorites, query, country, favoritesOnly, remote ->
+    ) { (favorites, recent), query, country, favoritesOnly, remote ->
         CatalogUiState(
             query = query,
             countryFilter = country,
@@ -92,6 +100,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
                 query = query,
                 countryCode = country,
                 favoritesOnly = favoritesOnly,
+                recent = recent,
             ),
             favoriteIds = favorites.mapTo(HashSet()) { it.id },
             hasFavorites = favorites.isNotEmpty(),
@@ -125,6 +134,8 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var controller: MediaController? = null
     private var pendingStation: Station? = null
+    private var restoreAttempted = false
+    private var userStartedPlayback = false
 
     private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
@@ -195,12 +206,27 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
                         pendingStation = null
                         playStation(station)
                     }
+                    if (!userStartedPlayback && mediaController.currentMediaItem == null) {
+                        restoreLastStation(mediaController)
+                    }
                 } catch (e: Exception) {
                     Log.w(TAG, "Could not connect to playback service", e)
                 }
             },
             ContextCompat.getMainExecutor(app),
         )
+    }
+
+    /** Shows the last played station paused in the player bar if nothing is playing. */
+    private fun restoreLastStation(mediaController: MediaController) {
+        if (restoreAttempted) return
+        restoreAttempted = true
+        viewModelScope.launch {
+            val lastStation = settings.recentStations.first().firstOrNull() ?: return@launch
+            if (userStartedPlayback || mediaController.currentMediaItem != null) return@launch
+            mediaController.setMediaItem(lastStation.toMediaItem())
+            playbackState.value = readPlaybackState(mediaController)
+        }
     }
 
     private fun readPlaybackState(player: Player): PlaybackUiState {
@@ -318,6 +344,8 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
             pendingStation = station
             return
         }
+        userStartedPlayback = true
+        viewModelScope.launch { settings.recordPlayed(station) }
         mediaController.setMediaItem(station.toMediaItem())
         mediaController.prepare()
         mediaController.play()

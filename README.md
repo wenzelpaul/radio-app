@@ -8,6 +8,7 @@ Schlanke Android-Internetradio-App für deutsche und französische Sender.
 - **Suche** über die lokale Senderliste, Favoriten und die offene [radio-browser.info](https://www.radio-browser.info/)-Datenbank (mit 350 ms Debounce, Mirror-Fallback und Ergebnis-Cache)
 - **Filter** nach Land (Alle / Deutschland / Frankreich) und Favoriten
 - **Favoriten** werden dauerhaft lokal gespeichert (DataStore)
+- **Zuletzt gehört**: Die letzten 10 gestarteten Sender werden lokal gespeichert und als Abschnitt „Zuletzt gehört“ angezeigt; beim App-Start erscheint der zuletzt gehörte Sender pausiert in der Player-Leiste (kein Autoplay)
 - **Hintergrundwiedergabe** über Media3/ExoPlayer mit `MediaSessionService`: Benachrichtigung mit Senderlogo (Favicon bzw. Monogramm) und aktuellem Titel, Play/Pause/Stopp, Lockscreen- und Quick-Settings-Steuerung; Tippen öffnet die App
 - **Now-Playing-Sheet**: Tippen auf die Mini-Player-Leiste öffnet Senderdetails (Logo, Land, Genre, Codec/Bitrate), Wiedergabesteuerung und Favoriten-Stern; Sender mit ICY-Metadaten zeigen best effort den aktuellen Titel („Was läuft gerade?“)
 - **Mehrsprachige Oberfläche**: Deutsch, Englisch, Französisch – automatisch nach Systemsprache oder pro App in den Android-Einstellungen (App-Info → Sprache)
@@ -105,7 +106,6 @@ Ein neues Release wird von Maintainern so erstellt: `versionCode` und `versionNa
 ## Mögliche nächste Schritte
 
 - Sleep-Timer und Wecker
-- Zuletzt gehörte Sender
 - Eigene Stream-URLs hinzufügen
 - Android Auto / Automotive
 - Sender-Logos für die Basisliste
