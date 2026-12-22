@@ -43,4 +43,13 @@
     <string name="status_paused">En pause</string>
     <string name="status_stopped">Arrêté</string>
     <string name="status_error">Flux indisponible</string>
+
+    <!-- Lecture en cours -->
+    <string name="now_playing_title">En ce moment</string>
+    <string name="now_playing_unavailable">Aucune information sur le morceau en cours</string>
+    <string name="now_playing_open">Ouvrir les détails de la station</string>
+    <string name="info_country">Pays</string>
+    <string name="info_genre">Genre</string>
+    <string name="info_quality">Qualité</string>
+    <string name="bitrate_kbps">%1$d kbit/s</string>
 </resources>

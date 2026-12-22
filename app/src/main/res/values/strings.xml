@@ -43,4 +43,13 @@
     <string name="status_paused">Pausiert</string>
     <string name="status_stopped">Gestoppt</string>
     <string name="status_error">Stream nicht erreichbar</string>
+
+    <!-- Now Playing -->
+    <string name="now_playing_title">Was läuft gerade?</string>
+    <string name="now_playing_unavailable">Keine Titelinformationen verfügbar</string>
+    <string name="now_playing_open">Senderdetails öffnen</string>
+    <string name="info_country">Land</string>
+    <string name="info_genre">Genre</string>
+    <string name="info_quality">Qualität</string>
+    <string name="bitrate_kbps">%1$d kbit/s</string>
 </resources>

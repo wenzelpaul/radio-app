@@ -38,7 +38,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -53,6 +57,12 @@ import de.wellenreiter.radio.data.StationSectionTitle
 @Composable
 fun RadioScreen(viewModel: RadioViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var showNowPlaying by rememberSaveable { mutableStateOf(false) }
+    val station = state.playback.station
+
+    LaunchedEffect(station) {
+        if (station == null) showNowPlaying = false
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -69,6 +79,7 @@ fun RadioScreen(viewModel: RadioViewModel, modifier: Modifier = Modifier) {
                     onPlayPauseClick = viewModel::onPlayPauseClick,
                     onStopClick = viewModel::onStopClick,
                     onRetryClick = viewModel::onRetryClick,
+                    onOpenNowPlaying = { showNowPlaying = true },
                     modifier = Modifier.navigationBarsPadding(),
                 )
             }
@@ -134,6 +145,21 @@ fun RadioScreen(viewModel: RadioViewModel, modifier: Modifier = Modifier) {
                 }
             }
         }
+    }
+
+    if (showNowPlaying && station != null) {
+        NowPlayingSheet(
+            playback = state.playback,
+            isFavorite = station.id in state.favoriteIds,
+            onDismiss = { showNowPlaying = false },
+            onPlayPauseClick = viewModel::onPlayPauseClick,
+            onStopClick = {
+                showNowPlaying = false
+                viewModel.onStopClick()
+            },
+            onRetryClick = viewModel::onRetryClick,
+            onToggleFavorite = { viewModel.onToggleFavorite(station) },
+        )
     }
 }
 

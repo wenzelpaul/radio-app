@@ -2,6 +2,7 @@ package de.wellenreiter.radio.ui
 
 import android.app.Application
 import android.content.ComponentName
+import android.os.Bundle
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
@@ -131,6 +132,12 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private val controllerListener = object : MediaController.Listener {
+        override fun onExtrasChanged(controller: MediaController, extras: Bundle) {
+            playbackState.value = readPlaybackState(controller)
+        }
+    }
+
     init {
         observeSearch()
         connectToPlaybackService()
@@ -173,7 +180,9 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     private fun connectToPlaybackService() {
         val app = getApplication<Application>()
         val sessionToken = SessionToken(app, ComponentName(app, RadioPlaybackService::class.java))
-        val future = MediaController.Builder(app, sessionToken).buildAsync()
+        val future = MediaController.Builder(app, sessionToken)
+            .setListener(controllerListener)
+            .buildAsync()
         controllerFuture = future
         future.addListener(
             {
@@ -205,7 +214,18 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
             player.playWhenReady -> PlaybackStatus.BUFFERING
             else -> PlaybackStatus.PAUSED
         }
-        return PlaybackUiState(station = item.toStation(), status = status, isConnected = true)
+        return PlaybackUiState(
+            station = item.toStation(),
+            status = status,
+            isConnected = true,
+            nowPlaying = if (status == PlaybackStatus.ERROR) null else readNowPlaying(player),
+        )
+    }
+
+    private fun readNowPlaying(player: Player): String? {
+        val controller = player as? MediaController ?: return null
+        return controller.sessionExtras.getString(RadioPlaybackService.EXTRA_NOW_PLAYING)
+            ?.takeIf { it.isNotBlank() }
     }
 
     // --- Search & filters ---

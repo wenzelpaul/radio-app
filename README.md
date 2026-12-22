@@ -9,6 +9,7 @@ Schlanke Android-Internetradio-App für deutsche und französische Sender.
 - **Filter** nach Land (Alle / Deutschland / Frankreich) und Favoriten
 - **Favoriten** werden dauerhaft lokal gespeichert (DataStore)
 - **Hintergrundwiedergabe** über Media3/ExoPlayer mit `MediaSessionService`: Benachrichtigung mit Play/Pause/Stopp, Lockscreen- und Quick-Settings-Steuerung
+- **Now-Playing-Sheet**: Tippen auf die Mini-Player-Leiste öffnet Senderdetails (Logo, Land, Genre, Codec/Bitrate), Wiedergabesteuerung und Favoriten-Stern; Sender mit ICY-Metadaten zeigen best effort den aktuellen Titel („Was läuft gerade?“)
 - **Mehrsprachige Oberfläche**: Deutsch, Englisch, Französisch – automatisch nach Systemsprache oder pro App in den Android-Einstellungen (App-Info → Sprache)
 - Material 3 mit Dynamic Color (ab Android 12) und eigenem Fallback-Farbschema (Hell/Dunkel)
 
@@ -49,6 +50,7 @@ app/src/main/java/de/wellenreiter/radio/
     ├── StationRow.kt            # Senderzeile
     ├── StationLogo.kt           # Favicon/Monogramm
     ├── PlayerBar.kt             # Mini-Player
+    ├── NowPlayingSheet.kt       # Bottom Sheet: Senderdetails & aktueller Titel
     └── theme/                   # Material-3-Theme
 app/src/main/assets/stations.json   # kuratierte Senderliste
 app/src/test/...                    # Unit-Tests

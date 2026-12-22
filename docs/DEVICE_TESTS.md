@@ -49,6 +49,16 @@ adb install -r ./apk/app-debug.apk
 - [ ] Stopp beendet die Wiedergabe und blendet die Leiste aus
 - [ ] Fehlerfall (z. B. Flugmodus während der Wiedergabe) → Fehlerstatus + „Erneut versuchen“
 
+### Now-Playing-Sheet & Titelinformationen
+- [ ] Tippen auf die Mini-Player-Leiste (Logo/Text) öffnet das Now-Playing-Sheet mit Logo, Sendername, Land, Genre und Qualität
+- [ ] Bei einem Sender mit ICY-Metadaten (z. B. Deutschlandfunk, SWR3 oder Radio Bob) erscheint unter „Was läuft gerade?“ der aktuelle Titel (ggf. erst nach einigen Sekunden) und aktualisiert sich beim Titelwechsel
+- [ ] Sender ohne ICY-Metadaten → „Keine Titelinformationen verfügbar“; die Mini-Player-Leiste zeigt weiterhin den Status
+- [ ] Senderwechsel → alter Titel verschwindet sofort, neuer erscheint nach dem ersten Metadaten-Update
+- [ ] Während der Wiedergabe zeigt die Mini-Player-Leiste den aktuellen Titel; bei Pause, Puffern und Fehler den Status
+- [ ] Favoriten-Stern im Sheet fügt den Sender hinzu bzw. entfernt ihn
+- [ ] Play/Pause, Stopp und „Erneut versuchen“ (Fehlerfall) funktionieren im Sheet; Stopp schließt das Sheet
+- [ ] Rotation bei geöffnetem Sheet → Sheet bleibt offen, Zustand bleibt erhalten
+
 ### Hintergrund & Mediensteuerung
 - [ ] Home-Taste: Wiedergabe läuft weiter, Benachrichtigung erscheint
 - [ ] Lockscreen: Sender, Play/Pause/Stopp werden angezeigt und funktionieren

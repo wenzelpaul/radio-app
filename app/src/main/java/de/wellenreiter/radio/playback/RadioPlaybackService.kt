@@ -1,9 +1,15 @@
 package de.wellenreiter.radio.playback
 
 import android.content.Intent
+import android.os.Bundle
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Metadata
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.extractor.metadata.icy.IcyInfo
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 
@@ -11,10 +17,32 @@ import androidx.media3.session.MediaSessionService
  * Hosts the ExoPlayer instance and the MediaSession. Media3 automatically shows
  * the media notification (with play/pause/stop controls) and exposes the session
  * to the lock screen, quick settings and other media controllers.
+ *
+ * The current ICY title/artist info (best effort, only provided by some streams)
+ * is published to controllers as a session extra.
  */
 class RadioPlaybackService : MediaSessionService() {
 
     private var mediaSession: MediaSession? = null
+    private var nowPlaying: String? = null
+
+    private val playerListener = object : Player.Listener {
+        override fun onMetadata(metadata: Metadata) {
+            val title = metadata.getFirstEntryOfType(IcyInfo::class.java)
+                ?.title
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+            updateNowPlaying(title)
+        }
+
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            updateNowPlaying(null)
+        }
+
+        override fun onPlayerError(error: PlaybackException) {
+            updateNowPlaying(null)
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -29,6 +57,7 @@ class RadioPlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
+        player.addListener(playerListener)
 
         mediaSession = MediaSession.Builder(this, player).build()
     }
@@ -48,6 +77,25 @@ class RadioPlaybackService : MediaSessionService() {
             release()
             mediaSession = null
         }
+        nowPlaying = null
         super.onDestroy()
+    }
+
+    private fun updateNowPlaying(title: String?) {
+        val session = mediaSession ?: return
+        if (title == nowPlaying) return
+        nowPlaying = title
+        val extras = Bundle(session.sessionExtras).apply {
+            if (title == null) {
+                remove(EXTRA_NOW_PLAYING)
+            } else {
+                putString(EXTRA_NOW_PLAYING, title)
+            }
+        }
+        session.setSessionExtras(extras)
+    }
+
+    companion object {
+        const val EXTRA_NOW_PLAYING = "de.wellenreiter.radio.extra.NOW_PLAYING"
     }
 }

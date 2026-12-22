@@ -9,6 +9,7 @@ data class PlaybackUiState(
     val station: Station? = null,
     val status: PlaybackStatus = PlaybackStatus.STOPPED,
     val isConnected: Boolean = false,
+    val nowPlaying: String? = null,
 )
 
 data class RadioUiState(

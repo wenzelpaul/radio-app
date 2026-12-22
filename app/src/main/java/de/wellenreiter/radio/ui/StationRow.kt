@@ -109,7 +109,7 @@ fun StationRow(
 }
 
 @Composable
-private fun countryLabel(countryCode: String): String? = when (countryCode.uppercase()) {
+internal fun countryLabel(countryCode: String): String? = when (countryCode.uppercase()) {
     "DE" -> stringResource(R.string.country_germany)
     "FR" -> stringResource(R.string.country_france)
     else -> countryCode.takeIf { it.isNotBlank() }

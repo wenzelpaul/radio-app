@@ -40,7 +40,7 @@ app/src/main/java/de/wellenreiter/radio/
     ├── RadioUiState.kt              # RadioUiState, PlaybackUiState, PlaybackStatus
     ├── RadioViewModel.kt            # state, debounced remote search, MediaController
     ├── RadioScreen.kt               # top bar, search, filter chips, sections, empty states
-    ├── StationRow.kt, StationLogo.kt, PlayerBar.kt
+    ├── StationRow.kt, StationLogo.kt, PlayerBar.kt, NowPlayingSheet.kt
     └── theme/Color.kt, Theme.kt, Type.kt
 app/src/main/res/                    # strings (de default, en, fr), drawables, theme, xml rules
 app/src/test/java/de/wellenreiter/radio/data/   # JUnit 4 unit tests
