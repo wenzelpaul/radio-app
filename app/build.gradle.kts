@@ -33,6 +33,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Separate package so a debug build can be installed alongside a release build.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

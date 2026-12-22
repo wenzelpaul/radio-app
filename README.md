@@ -85,7 +85,7 @@ Per Kommandozeile (im Projektordner):
 
 Fertige, signierte APKs stehen auf der GitHub-Seite des Projekts unter **Releases** zum Download bereit (jeweils als `wellenreiter-vX.Y.Z.apk`). Die APK lässt sich direkt auf einem Gerät mit Android 15 oder neuer installieren; spätere Versionen aktualisieren die App direkt, ohne Favoriten zu verlieren.
 
-> Hinweis: Wer zuvor eine Debug-APK aus dem Actions-Artefakt installiert hatte, muss diese einmal deinstallieren – sie ist mit einem anderen Schlüssel signiert.
+> Hinweis: Debug-Builds heißen „Wellenreiter Debug“ und haben die Paket-ID `de.wellenreiter.radio.debug`, sodass sie parallel zur Release-App installiert werden können. Ältere Debug-APKs mit der Release-Paket-ID müssen einmal deinstalliert werden – sie sind mit einem anderen Schlüssel signiert.
 
 Ein neues Release wird von Maintainern so erstellt: `versionCode` und `versionName` in `app/build.gradle.kts` erhöhen, committen, dann einen passenden Tag `vX.Y.Z` pushen. Der Workflow `.github/workflows/release.yml` prüft Tag und Version, baut und testet die Release-APK, signiert sie und legt automatisch ein GitHub-Release mit APK-Anhang an.
 

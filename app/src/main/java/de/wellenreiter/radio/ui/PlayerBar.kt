@@ -1,5 +1,6 @@
 package de.wellenreiter.radio.ui
 
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.wellenreiter.radio.R
 
@@ -80,7 +80,10 @@ fun PlayerBar(
                             text = station.name.ifBlank { stringResource(R.string.station_unknown) },
                             style = MaterialTheme.typography.titleMedium,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.basicMarquee(
+                                iterations = Int.MAX_VALUE,
+                                velocity = 24.dp,
+                            ),
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (playback.status == PlaybackStatus.BUFFERING) {
@@ -99,7 +102,10 @@ fun PlayerBar(
                                     MaterialTheme.colorScheme.onSurfaceVariant
                                 },
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.basicMarquee(
+                                    iterations = Int.MAX_VALUE,
+                                    velocity = 24.dp,
+                                ),
                             )
                         }
                     }

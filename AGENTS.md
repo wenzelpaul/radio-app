@@ -124,7 +124,9 @@ Requirements: JDK 17+ (JDK 21 recommended), Android SDK Platform 36, Build-Tools
   `DEBUG_KEYSTORE_BASE64` repository secret (alias `androiddebugkey`, password `android`).
   The restore step decodes it to `$RUNNER_TEMP/wellenreiter-debug.keystore` and exports
   `WELLENREITER_DEBUG_KEYSTORE`, which `app/build.gradle.kts` uses for the `debug`
-  signing config, so successive debug APKs share a signature and update in place. Never
+  signing config, so successive debug APKs share a signature and update in place. Debug
+  builds use `applicationIdSuffix = ".debug"` (package `de.wellenreiter.radio.debug`,
+  label „Wellenreiter Debug“) so they can be installed alongside a release build. Never
   commit the keystore; fork PRs without the secret fall back to an ephemeral key.
 - Release builds enable R8 (`isMinifyEnabled`/`isShrinkResources`); Gradle does not sign
   them — the release workflow signs the unsigned APK afterwards with `zipalign`/`apksigner`.

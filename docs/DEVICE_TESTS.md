@@ -30,7 +30,9 @@ adb install -r ./apk/wellenreiter-v0.1.1.apk
 
 Alternativ die APK direkt von der GitHub-Releases-Seite herunterladen und auf das Gerät
 kopieren (Installation aus unbekannten Quellen erlauben). Wer zuvor eine Debug-APK aus
-CI installiert hatte, muss diese einmal deinstallieren (andere Signatur).
+CI installiert hatte, muss diese einmal deinstallieren (andere Signatur). Neue Debug-Builds
+haben die Paket-ID `de.wellenreiter.radio.debug` und den Namen „Wellenreiter Debug“ und
+können parallel zur Release-App installiert werden.
 
 Für Debug-Builds aus dem CI-Workflow:
 
@@ -50,6 +52,7 @@ adb install -r ./apk/app-debug.apk
 - [ ] Senderwechsel während der Wiedergabe
 - [ ] Play/Pause in der Mini-Player-Leiste
 - [ ] Stopp beendet die Wiedergabe und blendet die Leiste aus
+- [ ] Mini-Player: lange Sendernamen/Titel rollen langsam durch (Marquee) statt abgeschnitten zu werden
 - [ ] Fehlerfall (z. B. Flugmodus während der Wiedergabe) → Fehlerstatus + „Erneut versuchen“
 
 ### Now-Playing-Sheet & Titelinformationen
