@@ -186,8 +186,9 @@ Requirements: JDK 17+ (JDK 21 recommended), Android SDK Platform 36, Build-Tools
 - **Device tests:** `docs/DEVICE_TESTS.md` holds the manual test checklist and the table of
   tested builds (date, version, commit, device, Android version, result). When user-facing
   behavior changes, update the checklist if needed and add a row for every new device test;
-  never delete old rows. Current status: v0.1.0 (commit `38f053a`) passed on Google Pixel 7
-  (Android 17) and Fairphone 4 (Android 15).
+  never delete old rows. Current status: v0.1.2 (commit `aae17c3`) passed on Google Pixel 7
+  (Android 17); v0.1.0 (commit `38f053a`) passed on Google Pixel 7 (Android 17) and
+  Fairphone 4 (Android 15).
 - **CI:** `.github/workflows/android.yml` runs on pushes to `main` and pull requests, but only
   when app code/build files changed (`app/src/**`, `app/build.gradle.kts`,
   `app/proguard-rules.pro`, root Gradle files, `gradle/**`, `gradlew*`, and the workflow

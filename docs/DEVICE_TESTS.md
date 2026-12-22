@@ -8,12 +8,15 @@ Workflow „Android CI“ mit dem Artefakt `app-debug` für Debug-Builds.
 
 | Datum | Version | Commit | Gerät | Android | Ergebnis |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 | 0.1.2 (Release-APK) | `aae17c3` | Google Pixel 7 | 17 | ✅ bestanden |
 | 2026-12-20 | 0.1.0 (Debug-APK aus CI) | `38f053a` | Google Pixel 7 | 17 | ✅ bestanden |
 | 2026-12-20 | 0.1.0 (Debug-APK aus CI) | `38f053a` | Fairphone 4 | 15 | ✅ bestanden |
 
-Beide Geräte wurden mit der Debug-APK aus dem CI-Lauf zu Commit `38f053a` getestet;
-laut Tester funktionierte alles (Rückmeldung: „hat alles funktioniert“). Die unten
-stehende Checkliste dient als Referenz für weitere Testläufe und Regressionstests.
+Version 0.1.2 (Release-APK von GitHub Releases, Commit `aae17c3`) wurde auf dem Google
+Pixel 7 (Android 17) getestet; laut Tester funktioniert die Version. Die 0.1.0-Builds
+wurden mit der Debug-APK aus dem CI-Lauf zu Commit `38f053a` getestet; laut Tester
+funktionierte alles (Rückmeldung: „hat alles funktioniert“). Die unten stehende
+Checkliste dient als Referenz für weitere Testläufe und Regressionstests.
 
 ## APK auf ein Gerät bringen
 

@@ -95,7 +95,7 @@ Ein neues Release wird von Maintainern so erstellt: `versionCode` und `versionNa
 
 - **Unit-Tests:** `./gradlew testDebugUnitTest` (bzw. `./scripts/verify.sh` ohne Android-SDK) – Kataloglogik, radio-browser-Mapping, Favoriten-Codec, Senderliste.
 - **CI:** GitHub Actions baut die Debug-APK und führt die Unit-Tests bei jedem Push auf `main` und bei Pull Requests aus. Version-Tags (`vX.Y.Z`) lösen zusätzlich `.github/workflows/release.yml` aus, das eine signierte Release-APK baut und als GitHub-Release veröffentlicht.
-- **Gerätetests:** Manuelle Tests auf echten Geräten mit Checkliste und Historie in [`docs/DEVICE_TESTS.md`](docs/DEVICE_TESTS.md). Zuletzt bestanden auf Google Pixel 7 (Android 17) und Fairphone 4 (Android 15) mit Version 0.1.0.
+- **Gerätetests:** Manuelle Tests auf echten Geräten mit Checkliste und Historie in [`docs/DEVICE_TESTS.md`](docs/DEVICE_TESTS.md). Zuletzt bestanden mit Version 0.1.2 auf Google Pixel 7 (Android 17); Version 0.1.0 bestand auf Google Pixel 7 (Android 17) und Fairphone 4 (Android 15).
 
 ## Berechtigungen
 
