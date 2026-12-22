@@ -64,6 +64,11 @@ adb install -r ./apk/app-debug.apk
 
 ### Hintergrund & Mediensteuerung
 - [ ] Home-Taste: Wiedergabe läuft weiter, Benachrichtigung erscheint
+- [ ] Benachrichtigung zeigt das Senderlogo (Online-Sender mit Favicon: Logo; Basis-Sender: farbiges Monogramm)
+- [ ] Online-Sender mit nicht ladbarem Favicon (z. B. Flugmodus oder ungültige Bild-URL) → Monogramm-Fallback in der Benachrichtigung
+- [ ] Bei Sendern mit ICY-Metadaten (z. B. Deutschlandfunk, SWR3, Radio Bob) zeigt die Benachrichtigung den aktuellen Titel unter dem Sendernamen; ohne ICY Genre/Land
+- [ ] Titelwechsel aktualisiert die Benachrichtigung, ohne die Wiedergabe zu unterbrechen (kein Neupuffern)
+- [ ] Tipp auf die Benachrichtigung öffnet die App bzw. holt sie in den Vordergrund
 - [ ] Lockscreen: Sender, Play/Pause/Stopp werden angezeigt und funktionieren
 - [ ] Quick Settings: Medien-Player zeigt Sender und Steuerung
 - [ ] App aus der letzten-Apps-Ansicht wischen: Wiedergabe läuft weiter, Benachrichtigung bleibt bedienbar

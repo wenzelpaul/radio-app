@@ -45,7 +45,6 @@
     <string name="status_error">Stream unavailable</string>
 
     <!-- Now playing -->
-    <string name="now_playing_title">Now playing</string>
     <string name="now_playing_unavailable">No track information available</string>
     <string name="now_playing_open">Open station details</string>
     <string name="info_country">Country</string>

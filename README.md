@@ -8,7 +8,7 @@ Schlanke Android-Internetradio-App für deutsche und französische Sender.
 - **Suche** über die lokale Senderliste, Favoriten und die offene [radio-browser.info](https://www.radio-browser.info/)-Datenbank (mit 350 ms Debounce, Mirror-Fallback und Ergebnis-Cache)
 - **Filter** nach Land (Alle / Deutschland / Frankreich) und Favoriten
 - **Favoriten** werden dauerhaft lokal gespeichert (DataStore)
-- **Hintergrundwiedergabe** über Media3/ExoPlayer mit `MediaSessionService`: Benachrichtigung mit Play/Pause/Stopp, Lockscreen- und Quick-Settings-Steuerung
+- **Hintergrundwiedergabe** über Media3/ExoPlayer mit `MediaSessionService`: Benachrichtigung mit Senderlogo (Favicon bzw. Monogramm) und aktuellem Titel, Play/Pause/Stopp, Lockscreen- und Quick-Settings-Steuerung; Tippen öffnet die App
 - **Now-Playing-Sheet**: Tippen auf die Mini-Player-Leiste öffnet Senderdetails (Logo, Land, Genre, Codec/Bitrate), Wiedergabesteuerung und Favoriten-Stern; Sender mit ICY-Metadaten zeigen best effort den aktuellen Titel („Was läuft gerade?“)
 - **Mehrsprachige Oberfläche**: Deutsch, Englisch, Französisch – automatisch nach Systemsprache oder pro App in den Android-Einstellungen (App-Info → Sprache)
 - Material 3 mit Dynamic Color (ab Android 12) und eigenem Fallback-Farbschema (Hell/Dunkel)

@@ -1,5 +1,6 @@
 package de.wellenreiter.radio.playback
 
+import android.app.PendingIntent
 import android.content.Intent
 import android.os.Bundle
 import androidx.media3.common.AudioAttributes
@@ -8,10 +9,12 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Metadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.extractor.metadata.icy.IcyInfo
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import de.wellenreiter.radio.MainActivity
 
 /**
  * Hosts the ExoPlayer instance and the MediaSession. Media3 automatically shows
@@ -25,6 +28,7 @@ class RadioPlaybackService : MediaSessionService() {
 
     private var mediaSession: MediaSession? = null
     private var nowPlaying: String? = null
+    private var currentMediaId: String? = null
 
     private val playerListener = object : Player.Listener {
         override fun onMetadata(metadata: Metadata) {
@@ -36,6 +40,8 @@ class RadioPlaybackService : MediaSessionService() {
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            if (mediaItem?.mediaId == currentMediaId) return
+            currentMediaId = mediaItem?.mediaId
             updateNowPlaying(null)
         }
 
@@ -59,7 +65,21 @@ class RadioPlaybackService : MediaSessionService() {
             .build()
         player.addListener(playerListener)
 
-        mediaSession = MediaSession.Builder(this, player).build()
+        val sessionActivity = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val artworkLoader = StationArtworkBitmapLoader(
+            DataSourceBitmapLoader.Builder(this).build(),
+        )
+        mediaSession = MediaSession.Builder(this, player)
+            .setSessionActivity(sessionActivity)
+            .setBitmapLoader(artworkLoader)
+            .build()
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
@@ -93,6 +113,14 @@ class RadioPlaybackService : MediaSessionService() {
             }
         }
         session.setSessionExtras(extras)
+
+        // Updating only MediaMetadata keeps the stream playing (ExoPlayer reuses the media source).
+        val player = session.player
+        val item = player.currentMediaItem ?: return
+        val index = player.currentMediaItemIndex
+        if (index != C.INDEX_UNSET) {
+            player.replaceMediaItem(index, item.withNowPlaying(title))
+        }
     }
 
     companion object {

@@ -104,12 +104,6 @@ fun NowPlayingSheet(
             )
 
             Spacer(Modifier.height(20.dp))
-            Text(
-                text = stringResource(R.string.now_playing_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(Modifier.height(4.dp))
             val nowPlaying = playback.nowPlaying
             Text(
                 text = nowPlaying ?: stringResource(R.string.now_playing_unavailable),

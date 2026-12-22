@@ -161,6 +161,14 @@ Requirements: JDK 17+ (JDK 21 recommended), Android SDK Platform 36, Build-Tools
   (`SessionToken` + `ComponentName`), listens with `Player.Listener.onEvents`, and derives
   `PlaybackUiState` from `currentMediaItem`, `playbackState`, `playWhenReady` and
   `playerError`. Clicks on the current station toggle pause/play or restart on error.
+- **ICY titles & notification:** `RadioPlaybackService` listens to `Player.Listener.onMetadata`
+  (`IcyInfo`), publishes the title via `MediaSession` session extras (read by the
+  `MediaController` for the player bar/sheet) and updates the current `MediaItem`'s artist via
+  `replaceMediaItem` (metadata-only, stream keeps playing) so the notification shows station
+  name + current title. Tap on the notification opens the app via `setSessionActivity`.
+  Seed stations have no favicon URL and get a generated monogram PNG as `artworkData`.
+  A custom `BitmapLoader` (`StationArtworkBitmapLoader`) falls back to the monogram bitmap if
+  a station favicon cannot be loaded.
 - **Station metadata in Media3:** `mediaId` = station id; metadata title = name, artist =
   primary tag or country code, artwork = favicon URL. `MediaItem.toStation()` rebuilds a
   minimal station for the player bar.

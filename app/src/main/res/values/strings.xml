@@ -45,7 +45,6 @@
     <string name="status_error">Stream nicht erreichbar</string>
 
     <!-- Now Playing -->
-    <string name="now_playing_title">Was läuft gerade?</string>
     <string name="now_playing_unavailable">Keine Titelinformationen verfügbar</string>
     <string name="now_playing_open">Senderdetails öffnen</string>
     <string name="info_country">Land</string>

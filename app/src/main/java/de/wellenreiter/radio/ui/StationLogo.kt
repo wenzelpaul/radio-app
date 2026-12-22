@@ -20,6 +20,7 @@ import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import de.wellenreiter.radio.data.Station
+import de.wellenreiter.radio.data.StationMonogram
 
 private val LogoShape = RoundedCornerShape(14.dp)
 
@@ -30,7 +31,7 @@ private val LogoShape = RoundedCornerShape(14.dp)
 fun StationLogo(station: Station, modifier: Modifier = Modifier, size: Dp = 48.dp) {
     val faviconUrl = station.faviconUrl
     if (faviconUrl.isNullOrBlank()) {
-        StationMonogram(station, size, modifier)
+        MonogramBadge(station, size, modifier)
     } else {
         SubcomposeAsyncImage(
             model = ImageRequest.Builder(LocalContext.current)
@@ -40,57 +41,27 @@ fun StationLogo(station: Station, modifier: Modifier = Modifier, size: Dp = 48.d
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = modifier.size(size).clip(LogoShape),
-            loading = { StationMonogram(station, size) },
-            error = { StationMonogram(station, size) },
+            loading = { MonogramBadge(station, size) },
+            error = { MonogramBadge(station, size) },
         )
     }
 }
 
 @Composable
-private fun StationMonogram(station: Station, size: Dp, modifier: Modifier = Modifier) {
+private fun MonogramBadge(station: Station, size: Dp, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(size)
             .clip(LogoShape)
-            .background(monogramColor(station.name)),
+            .background(Color(StationMonogram.colorArgb(station.name))),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = monogramText(station.name),
+            text = StationMonogram.text(station.name),
             color = Color.White,
             fontWeight = FontWeight.Bold,
             fontSize = (size.value * 0.36f).sp,
             maxLines = 1,
         )
     }
-}
-
-private val MonogramPalette = listOf(
-    Color(0xFF00796B),
-    Color(0xFF1976D2),
-    Color(0xFF7B1FA2),
-    Color(0xFFC2185B),
-    Color(0xFFD84315),
-    Color(0xFF00695C),
-    Color(0xFF4527A0),
-    Color(0xFF2E7D32),
-    Color(0xFFAD1457),
-    Color(0xFF00838F),
-)
-
-internal fun monogramText(name: String): String {
-    val words = name.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
-    if (words.isEmpty()) return "?"
-    val first = words.first().firstOrNull { it.isLetterOrDigit() } ?: return "?"
-    return if (words.size >= 2) {
-        val second = words[1].firstOrNull { it.isLetterOrDigit() }
-        if (second != null) "$first$second".uppercase() else name.trim().take(2).uppercase()
-    } else {
-        name.trim().take(2).uppercase()
-    }
-}
-
-internal fun monogramColor(name: String): Color {
-    val hash = name.hashCode().let { it xor (it ushr 16) } and 0x7fffffff
-    return MonogramPalette[hash % MonogramPalette.size]
 }
