@@ -12,6 +12,7 @@ Schlanke Android-Internetradio-App für deutsche und französische Sender.
 - **Hintergrundwiedergabe** über Media3/ExoPlayer mit `MediaSessionService`: Benachrichtigung mit Senderlogo (Favicon bzw. Monogramm) und aktuellem Titel, Play/Pause/Stopp, Lockscreen- und Quick-Settings-Steuerung; Tippen öffnet die App
 - **Now-Playing-Sheet**: Tippen auf die Mini-Player-Leiste öffnet Senderdetails (Logo, Land, Genre, Codec/Bitrate), Wiedergabesteuerung und Favoriten-Stern; Sender mit ICY-Metadaten zeigen best effort den aktuellen Titel („Was läuft gerade?“)
 - **Mehrsprachige Oberfläche**: Deutsch, Englisch, Französisch – automatisch nach Systemsprache oder pro App in den Android-Einstellungen (App-Info → Sprache)
+- **Update-Prüfung**: Beim Start wird höchstens einmal pro Tag still geprüft, ob auf GitHub Releases eine neuere Version vorliegt – dann erscheint ein Hinweisbanner. Über das Menü (⋮ → „Nach Updates suchen“) lässt sich der Stand jederzeit manuell prüfen; das Update wird wie bisher im Browser von GitHub Releases heruntergeladen
 - Material 3 mit Dynamic Color (ab Android 12) und eigenem Fallback-Farbschema (Hell/Dunkel)
 
 ## Technik
@@ -41,7 +42,8 @@ app/src/main/java/de/wellenreiter/radio/
 │   ├── FavoritesCodec.kt        # JSON-Codec für Favoriten
 │   ├── StationSettings.kt       # DataStore-Persistenz
 │   ├── RadioBrowserApi.kt       # radio-browser.info-Client
-│   └── RadioBrowserMapper.kt    # DTO -> Station
+│   ├── RadioBrowserMapper.kt    # DTO -> Station
+│   └── UpdateChecker.kt         # GitHub-Releases-Abfrage + Versionsvergleich
 ├── playback/
 │   ├── RadioPlaybackService.kt  # MediaSessionService + ExoPlayer
 │   └── MediaItems.kt            # Station <-> MediaItem
@@ -52,6 +54,7 @@ app/src/main/java/de/wellenreiter/radio/
     ├── StationLogo.kt           # Favicon/Monogramm
     ├── PlayerBar.kt             # Mini-Player
     ├── NowPlayingSheet.kt       # Bottom Sheet: Senderdetails & aktueller Titel
+    ├── UpdateDialog.kt          # Update-Dialog & Banner für verfügbare Versionen
     └── theme/                   # Material-3-Theme
 app/src/main/assets/stations.json   # kuratierte Senderliste
 app/src/test/...                    # Unit-Tests
@@ -84,7 +87,7 @@ Per Kommandozeile (im Projektordner):
 
 ## Releases
 
-Fertige, signierte APKs stehen auf der GitHub-Seite des Projekts unter **Releases** zum Download bereit (jeweils als `wellenreiter-vX.Y.Z.apk`). Die APK lässt sich direkt auf einem Gerät mit Android 15 oder neuer installieren; spätere Versionen aktualisieren die App direkt, ohne Favoriten zu verlieren.
+Fertige, signierte APKs stehen auf der GitHub-Seite des Projekts unter **Releases** zum Download bereit (jeweils als `wellenreiter-vX.Y.Z.apk`). Die APK lässt sich direkt auf einem Gerät mit Android 15 oder neuer installieren; spätere Versionen aktualisieren die App direkt, ohne Favoriten zu verlieren. Die App prüft automatisch (max. einmal täglich) und auf Wunsch über das Menü (⋮ → „Nach Updates suchen“) gegen die öffentliche GitHub-Releases-API, ob eine neuere Version verfügbar ist, und öffnet die Release-Seite im Browser.
 
 > Hinweis: Debug-Builds heißen „Wellenreiter Debug“ und haben die Paket-ID `de.wellenreiter.radio.debug`, sodass sie parallel zur Release-App installiert werden können. Ältere Debug-APKs mit der Release-Paket-ID müssen einmal deinstalliert werden – sie sind mit einem anderen Schlüssel signiert.
 
@@ -94,7 +97,7 @@ Ein neues Release wird von Maintainern so erstellt: `versionCode` und `versionNa
 
 ## Tests
 
-- **Unit-Tests:** `./gradlew testDebugUnitTest` (bzw. `./scripts/verify.sh` ohne Android-SDK) – Kataloglogik, radio-browser-Mapping, Favoriten-Codec, Senderliste.
+- **Unit-Tests:** `./gradlew testDebugUnitTest` (bzw. `./scripts/verify.sh` ohne Android-SDK) – Kataloglogik, radio-browser-Mapping, Favoriten-Codec, Senderliste, Update-Prüfung (Versionsvergleich, Release-JSON).
 - **CI:** GitHub Actions baut die Debug-APK und führt die Unit-Tests bei jedem Push auf `main` und bei Pull Requests aus. Version-Tags (`vX.Y.Z`) lösen zusätzlich `.github/workflows/release.yml` aus, das eine signierte Release-APK baut und als GitHub-Release veröffentlicht.
 - **Gerätetests:** Manuelle Tests auf echten Geräten mit Checkliste und Historie in [`docs/DEVICE_TESTS.md`](docs/DEVICE_TESTS.md). Zuletzt bestanden mit Version 0.1.2 auf Google Pixel 7 (Android 17); Version 0.1.0 bestand auf Google Pixel 7 (Android 17) und Fairphone 4 (Android 15).
 

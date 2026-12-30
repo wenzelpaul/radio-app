@@ -2,6 +2,7 @@ package de.wellenreiter.radio.ui
 
 import android.app.Application
 import android.content.ComponentName
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
 import androidx.core.content.ContextCompat
@@ -18,6 +19,7 @@ import de.wellenreiter.radio.data.Station
 import de.wellenreiter.radio.data.StationCatalog
 import de.wellenreiter.radio.data.StationSection
 import de.wellenreiter.radio.data.StationSettings
+import de.wellenreiter.radio.data.UpdateChecker
 import de.wellenreiter.radio.playback.RadioPlaybackService
 import de.wellenreiter.radio.playback.toMediaItem
 import de.wellenreiter.radio.playback.toStation
@@ -63,7 +65,16 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
 
     private val settings = StationSettings(application)
     private val api = RadioBrowserApi()
+    private val updateChecker = UpdateChecker()
     private val seeds: List<Station> = SeedStations.load(application)
+
+    private val currentVersion: String = runCatching {
+        val info = application.packageManager.getPackageInfo(
+            application.packageName,
+            PackageManager.PackageInfoFlags.of(0),
+        )
+        info.versionName.orEmpty()
+    }.getOrDefault("")
 
     private val query = MutableStateFlow("")
     private val countryFilter = MutableStateFlow<String?>(null)
@@ -71,6 +82,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     private val searchRetry = MutableStateFlow(0)
     private val remoteState = MutableStateFlow(RemoteSearchState())
     private val playbackState = MutableStateFlow(PlaybackUiState())
+    private val updateState = MutableStateFlow(UpdateUiState(currentVersion = currentVersion))
 
     private val favorites: StateFlow<List<Station>> = settings.favorites
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -113,7 +125,11 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
         CatalogUiState(sections = initialSections()),
     )
 
-    val uiState: StateFlow<RadioUiState> = combine(catalogState, playbackState) { catalog, playback ->
+    val uiState: StateFlow<RadioUiState> = combine(
+        catalogState,
+        playbackState,
+        updateState,
+    ) { catalog, playback, update ->
         RadioUiState(
             query = catalog.query,
             countryFilter = catalog.countryFilter,
@@ -124,6 +140,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
             isSearchingRemote = catalog.isSearchingRemote,
             remoteSearchFailed = catalog.remoteSearchFailed,
             playback = playback,
+            update = update,
         )
     }.stateIn(
         viewModelScope,
@@ -136,6 +153,8 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     private var pendingStation: Station? = null
     private var restoreAttempted = false
     private var userStartedPlayback = false
+    private var updateCheckRunning = false
+    private var manualUpdateCheck = false
 
     private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
@@ -152,6 +171,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     init {
         observeSearch()
         connectToPlaybackService()
+        autoCheckForUpdates()
     }
 
     private fun initialSections(): List<StationSection> = StationCatalog.buildSections(
@@ -252,6 +272,74 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
         val controller = player as? MediaController ?: return null
         return controller.sessionExtras.getString(RadioPlaybackService.EXTRA_NOW_PLAYING)
             ?.takeIf { it.isNotBlank() }
+    }
+
+    // --- Updates ---
+
+    /** User-initiated check: shows progress and errors in the update dialog. */
+    fun onCheckForUpdates() {
+        if (updateCheckRunning) {
+            // An automatic check is already in flight: show its result in the dialog.
+            manualUpdateCheck = true
+            updateState.value = updateState.value.copy(status = UpdateStatus.CHECKING)
+            return
+        }
+        checkForUpdates(manual = true)
+    }
+
+    /** Silent check on app start, at most once per [AUTO_UPDATE_CHECK_INTERVAL_MS]. */
+    private fun autoCheckForUpdates() {
+        viewModelScope.launch {
+            val now = System.currentTimeMillis()
+            if (now - settings.lastUpdateCheck() < AUTO_UPDATE_CHECK_INTERVAL_MS) return@launch
+            checkForUpdates(manual = false)
+        }
+    }
+
+    private fun checkForUpdates(manual: Boolean) {
+        if (updateCheckRunning) return
+        updateCheckRunning = true
+        manualUpdateCheck = manual
+        if (manual) {
+            updateState.value = updateState.value.copy(status = UpdateStatus.CHECKING)
+        }
+        viewModelScope.launch {
+            try {
+                val release = updateChecker.fetchLatestRelease()
+                settings.recordUpdateCheck(System.currentTimeMillis())
+                val newer = UpdateChecker.isNewer(release.version, currentVersion)
+                val showResult = manualUpdateCheck
+                when {
+                    newer -> updateState.value = UpdateUiState(
+                        status = UpdateStatus.AVAILABLE,
+                        currentVersion = currentVersion,
+                        latestVersion = release.version,
+                        releaseUrl = release.releaseUrl,
+                    )
+                    showResult || updateState.value.status == UpdateStatus.AVAILABLE ->
+                        updateState.value = UpdateUiState(
+                            status = UpdateStatus.UP_TO_DATE,
+                            currentVersion = currentVersion,
+                        )
+                    // Automatic check without a newer version: stay silent.
+                    else -> updateState.value = UpdateUiState(currentVersion = currentVersion)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Update check failed", e)
+                if (manualUpdateCheck) {
+                    updateState.value = UpdateUiState(
+                        status = UpdateStatus.FAILED,
+                        currentVersion = currentVersion,
+                    )
+                }
+                // Automatic check failures are ignored; the next start tries again.
+            } finally {
+                updateCheckRunning = false
+                manualUpdateCheck = false
+            }
+        }
     }
 
     // --- Search & filters ---
@@ -362,5 +450,6 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     companion object {
         private const val TAG = "RadioViewModel"
         private const val SEARCH_DEBOUNCE_MS = 350L
+        private const val AUTO_UPDATE_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L
     }
 }

@@ -12,6 +12,15 @@ data class PlaybackUiState(
     val nowPlaying: String? = null,
 )
 
+enum class UpdateStatus { IDLE, CHECKING, UP_TO_DATE, AVAILABLE, FAILED }
+
+data class UpdateUiState(
+    val status: UpdateStatus = UpdateStatus.IDLE,
+    val currentVersion: String = "",
+    val latestVersion: String? = null,
+    val releaseUrl: String? = null,
+)
+
 data class RadioUiState(
     val query: String = "",
     val countryFilter: String? = null,
@@ -22,4 +31,5 @@ data class RadioUiState(
     val isSearchingRemote: Boolean = false,
     val remoteSearchFailed: Boolean = false,
     val playback: PlaybackUiState = PlaybackUiState(),
+    val update: UpdateUiState = UpdateUiState(),
 )

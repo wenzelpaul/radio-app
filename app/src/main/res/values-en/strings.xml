@@ -52,4 +52,17 @@
     <string name="info_genre">Genre</string>
     <string name="info_quality">Quality</string>
     <string name="bitrate_kbps">%1$d kbit/s</string>
+
+    <!-- Updates -->
+    <string name="more_options">More options</string>
+    <string name="update_menu">Check for updates</string>
+    <string name="update_dialog_title">Updates</string>
+    <string name="update_checking">Checking for updates …</string>
+    <string name="update_up_to_date">Wellenreiter is up to date (version %1$s).</string>
+    <string name="update_available_body">Version %1$s is available. You are running version %2$s. The update is downloaded in the browser from GitHub Releases.</string>
+    <string name="update_failed">Update check is currently unavailable.</string>
+    <string name="update_open_release">Open in browser</string>
+    <string name="update_close">Close</string>
+    <string name="update_banner">New version %1$s available</string>
+    <string name="update_banner_action">View</string>
 </resources>

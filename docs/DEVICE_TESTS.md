@@ -102,6 +102,13 @@ adb install -r ./apk/app-debug.apk
 - [ ] Favorit entfernen
 - [ ] App-Neustart: Favoriten weiterhin vorhanden
 
+### Updates
+- [ ] Menü (⋮) → „Nach Updates suchen“ öffnet den Update-Dialog; bei aktueller Version erscheint „auf dem neuesten Stand“ mit der installierten Version
+- [ ] Bei neuerer Version auf GitHub: Dialog zeigt die neue Version und „Im Browser öffnen“ öffnet die Release-Seite im Browser
+- [ ] Flugmodus → manuelle Update-Prüfung zeigt „Update-Prüfung derzeit nicht möglich.“; „Erneut versuchen“ funktioniert nach Verbindung wieder
+- [ ] Automatische Prüfung beim App-Start (max. einmal pro 24 h) ist bei aktueller Version still; bei neuerer Version erscheint das Banner „Neue Version … verfügbar“, „Ansehen“ öffnet die Release-Seite
+- [ ] Fehlgeschlagene automatische Prüfung (z. B. Flugmodus beim Start) zeigt keine Fehlermeldung und blockiert die App nicht
+
 ### Sprachen & Darstellung
 - [ ] Systemsprache Deutsch / Englisch / Französisch → UI-Texte wechseln entsprechend
 - [ ] App-Info → Sprache: Deutsch, Englisch oder Französisch wählen → App startet mit gewählter Sprache neu; „Systemstandard“ stellt die Systemsprache wieder her

@@ -6,8 +6,9 @@ Guidance for AI agents and developers working in this repository.
 
 **Wellenreiter** is a small Android internet-radio app for German and French stations:
 Kotlin + Jetpack Compose (Material 3), Media3/ExoPlayer with a `MediaSessionService`
-for background playback, OkHttp + kotlinx.serialization for the radio-browser.info search,
-DataStore for favorites. Single-module Gradle project, package `de.wellenreiter.radio`.
+for background playback, OkHttp + kotlinx.serialization for the radio-browser.info search
+and the GitHub release check for app updates, DataStore for favorites. Single-module Gradle
+project, package `de.wellenreiter.radio`.
 
 - `minSdk 35` (Android 15), `targetSdk`/`compileSdk 36`
 - AGP 8.13.2, Gradle 8.14.9, Kotlin 2.2.21 (see `gradle/libs.versions.toml`)
@@ -30,16 +31,18 @@ app/src/main/java/de/wellenreiter/radio/
 │   ├── SeedStations.kt              # loads assets/stations.json
 │   ├── StationCatalog.kt            # pure search/filter/dedupe/section logic
 │   ├── FavoritesCodec.kt            # JSON codec for favorites
-│   ├── StationSettings.kt           # DataStore persistence (toggleFavorite)
+│   ├── StationSettings.kt           # DataStore persistence (favorites, recent, update check time)
 │   ├── RadioBrowserApi.kt           # radio-browser.info client (OkHttp, mirrors)
-│   └── RadioBrowserMapper.kt        # DTO -> Station mapping/validation
+│   ├── RadioBrowserMapper.kt        # DTO -> Station mapping/validation
+│   └── UpdateChecker.kt             # GitHub Releases client + version parsing/comparison
 ├── playback/
 │   ├── RadioPlaybackService.kt      # MediaSessionService + ExoPlayer
 │   └── MediaItems.kt                # Station <-> MediaItem
 └── ui/
-    ├── RadioUiState.kt              # RadioUiState, PlaybackUiState, PlaybackStatus
-    ├── RadioViewModel.kt            # state, debounced remote search, MediaController
+    ├── RadioUiState.kt              # RadioUiState, PlaybackUiState, UpdateUiState
+    ├── RadioViewModel.kt            # state, debounced remote search, MediaController, update check
     ├── RadioScreen.kt               # top bar, search, filter chips, sections, empty states
+    ├── UpdateDialog.kt              # update dialog + available-update banner
     ├── StationRow.kt, StationLogo.kt, PlayerBar.kt, NowPlayingSheet.kt
     └── theme/Color.kt, Theme.kt, Type.kt
 app/src/main/res/                    # strings (de default, en, fr), drawables, theme, xml rules
@@ -91,7 +94,7 @@ What it does (all steps must pass):
 2. Generates a stub `R.kt` from `res/values/strings.xml` + `res/drawable/*.xml`.
 3. Compiles **all** of `app/src/main/java` with `kotlinc` + Compose + serialization plugins
    against `android.jar` and the resolved libraries (errors and warnings are shown).
-4. Compiles and runs `app/src/test/java` with the JUnit console (14 tests).
+4. Compiles and runs `app/src/test/java` with the JUnit console (24 tests).
 5. Runs `gradle help` on the real project (with the fake SDK) to validate the Gradle
    scripts, version catalog and plugins.
 
@@ -212,13 +215,22 @@ Requirements: JDK 17+ (JDK 21 recommended), Android SDK Platform 36, Build-Tools
   itself). Docs-only changes (`README.md`, `AGENTS.md`, `docs/**`), `.editorconfig`,
   `.gitignore` and `scripts/**` do not trigger a run — keep new build-relevant paths in sync
   with the `paths` filter in the workflow. It runs `./gradlew assembleDebug
-  testDebugUnitTest`, then uploads `app-debug` (the APK). The private repo is
+  testDebugUnitTest`, then uploads `app-debug` (the APK). The **public** repo is
   `wenzelpaul/radio-app`; `gh run download -n app-debug` fetches the APK.
 - **Releases:** tags `vX.Y.Z` trigger `.github/workflows/release.yml`, which publishes the
   signed APK under GitHub Releases (`gh release view vX.Y.Z` / `gh release download`). The
   `workflow_dispatch` trigger takes a `tag` input for re-running or backfilling an existing
   tag. `.github/workflows/release.yml` must be present on the default branch (`main`) for
   manual dispatch to work.
+- **Update check:** `UpdateChecker` queries the public GitHub API anonymously
+  (`https://api.github.com/repos/wenzelpaul/radio-app/releases/latest`, needs a
+  `User-Agent`; 60 requests/hour per IP unauthenticated is plenty). No token is embedded
+  in the app. `RadioViewModel` checks silently on start at most once per 24 h
+  (`last_update_check_ms` in DataStore) and on manual request via the top-bar overflow
+  menu ("Nach Updates suchen"), which opens `UpdateDialog`. When a newer `tag_name` than
+  `versionName` (numeric prefix; `-debug` suffix ignored) is found, a banner is shown and
+  the release page opens in the browser — downloading/installing stays manual.
+  Automatic check failures are silent; manual failures show a retry in the dialog.
 
 ## Version pinning / upgrade notes
 

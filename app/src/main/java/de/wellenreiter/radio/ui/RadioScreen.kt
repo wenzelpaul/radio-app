@@ -23,6 +23,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -41,10 +43,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -58,6 +62,8 @@ import de.wellenreiter.radio.data.StationSectionTitle
 fun RadioScreen(viewModel: RadioViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showNowPlaying by rememberSaveable { mutableStateOf(false) }
+    var showUpdateDialog by rememberSaveable { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
     val station = state.playback.station
 
     LaunchedEffect(station) {
@@ -67,7 +73,14 @@ fun RadioScreen(viewModel: RadioViewModel, modifier: Modifier = Modifier) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { RadioTopBar() },
+        topBar = {
+            RadioTopBar(
+                onCheckForUpdates = {
+                    showUpdateDialog = true
+                    viewModel.onCheckForUpdates()
+                },
+            )
+        },
         bottomBar = {
             AnimatedVisibility(
                 visible = state.playback.station != null,
@@ -93,6 +106,18 @@ fun RadioScreen(viewModel: RadioViewModel, modifier: Modifier = Modifier) {
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            if (state.update.status == UpdateStatus.AVAILABLE) {
+                item(key = "update-banner") {
+                    UpdateBanner(
+                        version = state.update.latestVersion.orEmpty(),
+                        onOpenRelease = {
+                            state.update.releaseUrl?.let { url ->
+                                runCatching { uriHandler.openUri(url) }
+                            }
+                        },
+                    )
+                }
+            }
             item(key = "search") {
                 SearchField(query = state.query, onQueryChange = viewModel::onQueryChange)
             }
@@ -147,6 +172,15 @@ fun RadioScreen(viewModel: RadioViewModel, modifier: Modifier = Modifier) {
         }
     }
 
+    if (showUpdateDialog) {
+        UpdateDialog(
+            update = state.update,
+            onDismiss = { showUpdateDialog = false },
+            onRetry = viewModel::onCheckForUpdates,
+            onOpenRelease = { url -> runCatching { uriHandler.openUri(url) } },
+        )
+    }
+
     if (showNowPlaying && station != null) {
         NowPlayingSheet(
             playback = state.playback,
@@ -165,7 +199,8 @@ fun RadioScreen(viewModel: RadioViewModel, modifier: Modifier = Modifier) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RadioTopBar() {
+private fun RadioTopBar(onCheckForUpdates: () -> Unit) {
+    var menuExpanded by remember { mutableStateOf(false) }
     TopAppBar(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -179,6 +214,32 @@ private fun RadioTopBar() {
                 Text(
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.titleLarge,
+                )
+            }
+        },
+        actions = {
+            IconButton(onClick = { menuExpanded = true }) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_more_vert),
+                    contentDescription = stringResource(R.string.more_options),
+                )
+            }
+            DropdownMenu(
+                expanded = menuExpanded,
+                onDismissRequest = { menuExpanded = false },
+            ) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.update_menu)) },
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_refresh),
+                            contentDescription = null,
+                        )
+                    },
+                    onClick = {
+                        menuExpanded = false
+                        onCheckForUpdates()
+                    },
                 )
             }
         },

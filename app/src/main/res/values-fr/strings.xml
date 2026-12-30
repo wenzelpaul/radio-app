@@ -52,4 +52,17 @@
     <string name="info_genre">Genre</string>
     <string name="info_quality">Qualité</string>
     <string name="bitrate_kbps">%1$d kbit/s</string>
+
+    <!-- Mises à jour -->
+    <string name="more_options">Plus d’options</string>
+    <string name="update_menu">Rechercher des mises à jour</string>
+    <string name="update_dialog_title">Mises à jour</string>
+    <string name="update_checking">Recherche de mises à jour …</string>
+    <string name="update_up_to_date">Wellenreiter est à jour (version %1$s).</string>
+    <string name="update_available_body">La version %1$s est disponible. Vous utilisez la version %2$s. La mise à jour est téléchargée dans le navigateur depuis GitHub Releases.</string>
+    <string name="update_failed">La recherche de mises à jour est actuellement impossible.</string>
+    <string name="update_open_release">Ouvrir dans le navigateur</string>
+    <string name="update_close">Fermer</string>
+    <string name="update_banner">Nouvelle version %1$s disponible</string>
+    <string name="update_banner_action">Voir</string>
 </resources>
